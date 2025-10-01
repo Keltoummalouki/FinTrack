@@ -1,0 +1,58 @@
+<header class="bg-white shadow-sm border-b">
+    <div class="flex items-center justify-between px-4 py-3 md:px-6">
+        <!-- Bouton menu mobile -->
+        <button id="mobileMenuButton" class="md:hidden p-2 rounded-md text-gray-600 hover:bg-gray-100" onclick="toggleMobileMenu()">
+            <i class="fas fa-bars text-lg"></i>
+        </button>
+
+        <!-- Titre de la page -->
+        <div class="flex items-center space-x-2">
+            <h1 class="text-xl font-semibold text-gray-800">
+                <%= locals.pageTitle || title || 'Tableau de Bord' %>
+            </h1>
+            <% if (locals.pageSubtitle) { %>
+                <span class="text-gray-500">/</span>
+                <span class="text-gray-600"><%= pageSubtitle %></span>
+            <% } %>
+        </div>
+
+        <!-- User menu -->
+        <div class="flex items-center space-x-4">
+            <!-- Notifications -->
+            <div class="relative">
+                <button class="p-2 rounded-full text-gray-600 hover:bg-gray-100 relative">
+                    <i class="fas fa-bell"></i>
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 text-xs flex items-center justify-center">
+                        3
+                    </span>
+                </button>
+            </div>
+
+            <!-- Profil utilisateur -->
+            <div class="relative dropdown">
+                <button class="dropdown-toggle flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100">
+                    <div class="w-8 h-8 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center text-white font-semibold">
+                        <%= user ? user.name.charAt(0).toUpperCase() : 'U' %>
+                    </div>
+                    <span class="hidden md:block text-gray-700">
+                        <%= user ? user.name : 'Utilisateur' %>
+                    </span>
+                    <i class="fas fa-chevron-down text-gray-400 text-xs"></i>
+                </button>
+                
+                <div class="dropdown-menu hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 border">
+                    <a href="/profile" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                        <i class="fas fa-user mr-2"></i>Mon profil
+                    </a>
+                    <a href="/settings" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                        <i class="fas fa-cog mr-2"></i>Paramètres
+                    </a>
+                    <div class="border-t my-1"></div>
+                    <a href="/logout" class="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Déconnexion
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>

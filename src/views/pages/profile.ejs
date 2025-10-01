@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Settings - FinTrack</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                        'space': ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                            950: '#082f49'
+                        },
+                        secondary: {
+                            50: '#fdf4ff',
+                            500: '#a855f7',
+                            600: '#9333ea',
+                            700: '#7c3aed'
+                        },
+                        success: {
+                            50: '#ecfdf5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857'
+                        },
+                        warning: {
+                            50: '#fffbeb',
+                            500: '#f59e0b',
+                            600: '#d97706'
+                        },
+                        error: {
+                            50: '#fef2f2',
+                            500: '#ef4444',
+                            600: '#dc2626'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.6s ease-out',
+                        'slide-up': 'slideUp 0.4s ease-out',
+                        'slide-down': 'slideDown 0.3s ease-out',
+                        'scale-in': 'scaleIn 0.3s ease-out',
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'bounce-gentle': 'bounceGentle 2s ease-in-out infinite',
+                        'shimmer': 'shimmer 3s linear infinite',
+                        'pulse-soft': 'pulseSoft 3s ease-in-out infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        slideDown: {
+                            '0%': { transform: 'translateY(-10px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-15px)' }
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 20px rgba(14, 165, 233, 0.3)' },
+                            '100%': { boxShadow: '0 0 30px rgba(14, 165, 233, 0.6)' }
+                        },
+                        bounceGentle: {
+                            '0%, 100%': { transform: 'translateY(0%)' },
+                            '50%': { transform: 'translateY(-5%)' }
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' }
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0.7' }
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04)',
+                        'medium': '0 4px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 20px -5px rgba(0, 0, 0, 0.04)',
+                        'strong': '0 10px 40px -10px rgba(0, 0, 0, 0.15)',
+                        'glow': '0 0 30px rgba(14, 165, 233, 0.3)',
+                        'inner-glow': 'inset 0 0 20px rgba(14, 165, 233, 0.1)'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .gradient-primary {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 50%, #0369a1 100%);
+        }
+        
+        .gradient-bg {
+            background: 
+                radial-gradient(ellipse at top left, rgba(14, 165, 233, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at top right, rgba(168, 85, 247, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom left, rgba(34, 197, 94, 0.05) 0%, transparent 50%),
+                linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+        
+        .input-enhanced {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .input-enhanced:focus {
+            transform: translateY(-1px);
+            box-shadow: 
+                0 10px 25px -5px rgba(14, 165, 233, 0.15),
+                0 0 0 1px rgba(14, 165, 233, 0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 50%, #0369a1 100%);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 15px 35px -5px rgba(14, 165, 233, 0.4),
+                0 0 20px rgba(14, 165, 233, 0.3);
+        }
+        
+        .shimmer-text {
+            background: linear-gradient(90deg, #1e293b, #0ea5e9, #1e293b);
+            background-size: 200% 100%;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s linear infinite;
+        }
+        
+        .avatar-upload {
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .avatar-upload:hover {
+            transform: scale(1.05);
+        }
+        
+        .avatar-upload::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .avatar-upload:hover::after {
+            opacity: 1;
+            content: '\f030';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        .navbar-blur {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.85);
+        }
+        
+        .tab-button {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .tab-button.active {
+            color: #0ea5e9;
+        }
+        
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            border-radius: 1px;
+        }
+        
+        .success-animation {
+            animation: successPulse 0.8s ease-out;
+        }
+        
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.02); }
+            50% { transform: scale(1.05); }
+            75% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+
+<body class="font-inter gradient-bg min-h-screen text-slate-800">
+    
+    <!-- Enhanced Navigation -->
+    <nav class="fixed w-full top-0 z-50 navbar-blur border-b border-white/20">
+        <div class="container mx-auto px-6">
+            <div class="flex justify-between items-center py-4">
+                <!-- Premium Logo -->
+                <a href="/dashboard" class="flex items-center space-x-4 group">
+                    <div class="relative">
+                        <div class="w-10 h-10 gradient-primary rounded-xl flex items-center justify-center shadow-glow group-hover:rotate-12 transition-all duration-500">
+                            <i class="fas fa-chart-line text-white text-lg"></i>
+                        </div>
+                        <div class="absolute -top-1 -right-1 w-4 h-4 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full animate-bounce-gentle"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-xl font-bold font-space shimmer-text">FinTrack</span>
+                        <span class="text-xs text-primary-600 font-medium tracking-wider uppercase">Premium</span>
+                    </div>
+                </a>
+                
+                <!-- Navigation Links -->
+                <div class="hidden md:flex space-x-8">
+                    <a href="/dashboard" class="text-slate-600 hover:text-primary-600 transition-all duration-300 font-medium relative group">
+                        Dashboard
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-primary-500 transition-all duration-300 group-hover:w-full"></span>
+                    </a>
+                    <a href="/transactions" class="text-slate-600 hover:text-primary-600 transition-all duration-300 font-medium relative group">
+                        Transactions
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-primary-500 transition-all duration-300 group-hover:w-full"></span>
+                    </a>
+                    <a href="/budgets" class="text-slate-600 hover:text-primary-600 transition-all duration-300 font-medium relative group">
+                        Budgets
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-primary-500 transition-all duration-300 group-hover:w-full"></span>
+                    </a>
+                    <a href="/profile" class="text-primary-600 font-semibold relative group">
+                        Profile
+                        <span class="absolute bottom-0 left-0 w-full h-0.5 bg-primary-500"></span>
+                    </a>
+                </div>
+                
+                <!-- User Menu -->
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-3 bg-white/60 backdrop-blur-sm rounded-2xl p-2 shadow-medium">
+                        <div class="w-10 h-10 gradient-primary rounded-xl flex items-center justify-center text-white shadow-glow">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="hidden md:block">
+                            <p class="font-semibold text-slate-900">John Doe</p>
+                            <p class="text-xs text-slate-500">Premium Member</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Mobile Menu Button -->
+                    <button id="mobileMenuBtn" class="md:hidden p-3 rounded-xl hover:bg-white/20 transition-colors backdrop-blur-sm">
+                        <i class="fas fa-bars text-slate-700 text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-24 pb-16">
+        <div class="container mx-auto px-6">
+            
+            <!-- Page Header -->
+            <div class="mb-8 animate-fade-in">
+                <div class="flex items-center space-x-4 mb-4">
+                    <div class="w-16 h-16 gradient-primary rounded-2xl flex items-center justify-center shadow-glow">
+                        <i class="fas fa-user-cog text-white text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-4xl font-bold font-space text-slate-900">Profile Settings</h1>
+                        <p class="text-xl text-slate-600">Manage your account preferences and security</p>
+                    </div>
+                </div>
+                
+                <!-- Breadcrumb -->
+                <nav class="flex items-center space-x-2 text-sm text-slate-500">
+                    <a href="/dashboard" class="hover:text-primary-600 transition-colors">Dashboard</a>
+                    <i class="fas fa-chevron-right text-xs"></i>
+                    <span class="text-slate-900 font-medium">Profile Settings</span>
+                </nav>
+            </div>
+
+            <!-- Profile Content -->
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                
+                <!-- Sidebar Navigation -->
+                <div class="lg:col-span-1">
+                    <div class="glass-card rounded-2xl shadow-medium p-6 sticky top-28">
+                        <nav class="space-y-2">
+                            <button class="tab-button active w-full text-left px-4 py-3 rounded-xl font-semibold transition-all duration-300 hover:bg-primary-50" data-tab="general">
+                                <i class="fas fa-user mr-3 text-primary-500"></i>
+                                General
+                            </button>
+                            <button class="tab-button w-full text-left px-4 py-3 rounded-xl font-semibold transition-all duration-300 hover:bg-primary-50 text-slate-600" data-tab="security">
+                                <i class="fas fa-shield-alt mr-3 text-slate-400"></i>
+                                Security
+                            </button>
+                            <button class="tab-button w-full text-left px-4 py-3 rounded-xl font-semibold transition-all duration-300 hover:bg-primary-50 text-slate-600" data-tab="preferences">
+                                <i class="fas fa-cog mr-3 text-slate-400"></i>
+                                Preferences
+                            </button>
+                            <button class="tab-button w-full text-left px-4 py-3 rounded-xl font-semibold transition-all duration-300 hover:bg-primary-50 text-slate-600" data-tab="notifications">
+                                <i class="fas fa-bell mr-3 text-slate-400"></i>
+                                Notifications
+                            </button>
+                            <button class="tab-button w-full text-left px-4 py-3 rounded-xl font-semibold transition-all duration-300 hover:bg-primary-50 text-slate-600" data-tab="privacy">
+                                <i class="fas fa-lock mr-3 text-slate-400"></i>
+                                Privacy
+                            </button>
+                        </nav>
+                        
+                        <!-- Account Status -->
+                        <div class="mt-8 p-4 bg-gradient-to-br from-success-50 to-success-100 border border-success-200 rounded-xl">
+                            <div class="flex items-center space-x-3 mb-2">
+                                <div class="w-8 h-8 bg-success-500 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-crown text-white text-sm"></i>
+                                </div>
+                                <span class="font-bold text-success-800">Premium Account</span>
+                            </div>
+                            <p class="text-sm text-success-700">Enjoy unlimited features and priority support</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Content Area -->
+                <div class="lg:col-span-3">
+                    
+                    <!-- Messages -->
+                    <div id="messageContainer" class="mb-6 hidden">
+                        <div id="successMessage" class="hidden bg-success-50 border border-success-200 text-success-800 px-6 py-4 rounded-2xl animate-slide-down">
+                            <div class="flex items-center">
+                                <i class="fas fa-check-circle mr-3 text-lg"></i>
+                                <span class="font-medium"></span>
+                            </div>
+                        </div>
+                        <div id="errorMessage" class="hidden bg-error-50 border border-error-200 text-error-800 px-6 py-4 rounded-2xl animate-slide-down">
+                            <div class="flex items-center">
+                                <i class="fas fa-exclamation-triangle mr-3 text-lg"></i>
+                                <span class="font-medium"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- General Tab -->
+                    <div id="generalTab" class="tab-content glass-card rounded-2xl shadow-strong p-8 animate-scale-in">
+                        <div class="flex justify-between items-center mb-8">
+                            <div>
+                                <h2 class="text-2xl font-bold font-space text-slate-900 mb-2">General Information</h2>
+                                <p class="text-slate-600">Update your personal details and profile information</p>
+                            </div>
+                            <div class="bg-primary-50 border border-primary-200 rounded-xl p-3">
+                                <i class="fas fa-info-circle text-primary-600"></i>
+                            </div>
+                        </div>
+                        
+                        <!-- Avatar Upload -->
+                        <div class="flex items-center space-x-8 mb-8 pb-8 border-b border-slate-200">
+                            <div class="relative">
+                                <div class="avatar-upload w-32 h-32 bg-gradient-to-br from-primary-500 to-primary-600 rounded-full flex items-center justify-center text-white text-4xl font-bold shadow-glow">
+                                    JD
+                                </div>
+                                <input type="file" id="avatarInput" class="hidden" accept="image/*">
+                                <div class="absolute -bottom-2 -right-2 w-10 h-10 bg-white border-4 border-white rounded-full shadow-lg flex items-center justify-center cursor-pointer hover:bg-primary-50 transition-colors">
+                                    <i class="fas fa-camera text-primary-600"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900 mb-2">Profile Picture</h3>
+                                <p class="text-slate-600 mb-4">Upload a new profile picture. Recommended size: 400x400px</p>
+                                <div class="flex space-x-3">
+                                    <button id="uploadBtn" class="btn-primary text-white px-6 py-2 rounded-xl font-semibold text-sm">
+                                        <i class="fas fa-upload mr-2"></i>
+                                        Upload New
+                                    </button>
+                                    <button class="border-2 border-slate-200 text-slate-700 px-6 py-2 rounded-xl font-semibold text-sm hover:bg-slate-50 transition-colors">
+                                        Remove
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Profile Form -->
+                        <form id="profileForm" class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- Full Name -->
+                                <div class="input-group">
+                                    <label class="block text-sm font-bold text-slate-700 mb-3">
+                                        <i class="fas fa-user mr-2 text-primary-500"></i>
+                                        Full Name
+                                    </label>
+                                    <input 
+                                        type="text" 
+                                        name="name"
+                                        value="John Doe"
+                                        required
+                                        class="w-full px-5 py-4 bg-white/70 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 input-enhanced transition-all duration-300 text-slate-900 font-medium"
+                                        placeholder="Enter your full name"
+                                    >
+                                </div>
+
+                                <!-- Email Address -->
+                                <div class="input-group">
+                                    <label class="block text-sm font-bold text-slate-700 mb-3">
+                                        <i class="fas fa-envelope mr-2 text-primary-500"></i>
+                                        Email Address
+                                    </label>
+                                    <input 
+                                        type="email" 
+                                        name="email"
+                                        value="john.doe@example.com"
+                                        required
+                                        class="w-full px-5 py-4 bg-white/70 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 input-enhanced transition-all duration-300 text-slate-900 font-medium"
+                                        placeholder="your@email.com"
+                                    >
+                                </div>
+                            </div>
+
+                            <!-- Currency -->
+                            <div class="input-group">
+                                <label class="block text-sm font-bold text-slate-700 mb-3">
+                                    <i class="fas fa-coins mr-2 text-primary-500"></i>
+                                    Preferred Currency
+                                </label>
+                                <select 
+                                    name="currency"
+                                    class="w-full px-5 py-4 bg-white/70 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 input-enhanced transition-all duration-300 text-slate-900 font-medium"
+                                >
+                                    <option value="USD">🇺🇸 USD - US Dollar</option>
+                                    <option value="EUR">🇪🇺 EUR - Euro</option>
+                                    <option value="GBP">🇬🇧 GBP - British Pound</option>
+                                    <option value="MAD" selected>🇲🇦 MAD - Moroccan Dirham</option>
+                                    <option value="JPY">🇯🇵 JPY - Japanese Yen</option>
+                                    <option value="CHF">🇨🇭 CHF - Swiss Franc</option>
+                                    <option value="CAD">🇨🇦 CAD - Canadian Dollar</option>
+                                    <option value="AUD">🇦🇺 AUD - Australian Dollar</option>
+                                    <option value="CNY">🇨🇳 CNY - Chinese Yuan</option>
+                                    <option value="INR">🇮🇳 INR - Indian Rupee</option>
+                                    <option value="BRL">🇧🇷 BRL - Brazilian Real</option>
+                                    <option value="MXN">🇲🇽 MXN - Mexican Peso</option>
+                                    <option value="ZAR">🇿🇦 ZAR - South African Rand</option>
+                                    <option value="TRY">🇹🇷 TRY - Turkish Lira</option>
+                                    <option value="RUB">🇷🇺 RUB - Russian Ruble</option>
+                                    <option value="KRW">🇰🇷 KRW - South Korean Won</option>
+                                    <option value="DZD">🇩🇿 DZD - Algerian Dinar</option>
+                                    <option value="TND">🇹🇳 TND - Tunisian Dinar</option>
+                                    <option value="SAR">🇸🇦 SAR - Saudi Riyal</option>
+                                    <option value="AED">🇦🇪 AED - UAE Dirham</option>
+                                    <option value="EGP">🇪🇬 EGP - Egyptian Pound</option>
+                                    <option value="NZD">🇳🇿 NZD - New Zealand Dollar</option>
+                                </select>
+                            </div>
+
+                            <!-- Account Information -->
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6">
+                                <h3 class="text-lg font-bold text-slate-900 mb-4">Account Information</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                    <div>
+                                        <span class="text-slate-500 font-medium">Member Since:</span>
+                                        <span class="text-slate-900 font-semibold ml-2">January 15, 2024</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 font-medium">Account Type:</span>
+                                        <span class="bg-success-100 text-success-700 px-2 py-1 rounded-lg text-xs font-bold ml-2">Premium</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 font-medium">Total Transactions:</span>
+                                        <span class="text-slate-900 font-semibold ml-2">1,247</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 font-medium">Data Export:</span>
+                                        <button class="text-primary-600 hover:text-primary-700 font-semibold ml-2 text-xs">
+                                            <i class="fas fa-download mr-1"></i>
+                                            Download
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Save Button -->
+                            <div class="flex justify-end space-x-4 pt-6 border-t border-slate-200">
+                                <button 
+                                    type="button" 
+                                    class="border-2 border-slate-200 text-slate-700 px-8 py-3 rounded-xl font-semibold hover:bg-slate-50 transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button 
+                                    type="submit" 
+                                    id="saveProfileBtn"
+                                    class="btn-primary text-white px-8 py-3 rounded-xl font-semibold relative overflow-hidden"
+                                >
+                                    <span id="saveProfileText">Save Changes</span>
+                                    <i id="saveProfileIcon" class="fas fa-save ml-2"></i>
+                                    <div id="saveProfileSpinner" class="hidden">
+                                        <i class="fas fa-spinner fa-spin ml-2"></i>
+                                    </div>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Security Tab -->
+                    <div id="securityTab" class="tab-content glass-card rounded-2xl shadow-strong p-8 hidden">
+                        <div class="flex justify-between items-center mb-8">
+                            <div>
+                                <h2 class="text-2xl font-bold font-space text-slate-900 mb-2">Security Settings</h2>
+                                <p class="text-slate-600">Manage your password and security preferences</p>
+                            </div>
+                            <div class="bg-error-50 border border-error-200 rounded-xl p-3">
+                                <i class="fas fa-shield-alt text-error-600"></i>
+                            </div>
+                        </div>
+
+                        <!-- Current Password -->
+                        <form id="securityForm" class="space-y-6">
+                            <div class="input-group">
+                                <label class="block text-sm font-bold text-slate-700 mb-3">
+                                    <i class="fas fa-lock mr-2 text-primary-500"></i>
+                                    Current Password
+                                </label>
+                                <div class="relative">
+                                    <input 
+                                        type="password" 
+                                        name="current_password"
+                                        required
+                                        class="w-full px-5 py-4 pr-12 bg-white/70 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 input-enhanced transition-all duration-300 text-slate-900 font-medium"
+                                        placeholder="Enter current password"
+                                    >
+                                    <button type="button" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- New Password -->
+                                <div class="input-group">
+                                    <label class="block text-sm font-bold text-slate-700 mb-3">
+                                        <i class="fas fa-key mr-2 text-primary-500"></i>
+                                        New Password
+                                    </label>
+                                    <div class="relative">
+                                        <input 
+                                            type="password" 
+                                            name="new_password"
+                                            id="newPassword"
+                                            required
+                                            class="w-full px-5 py-4 pr-12 bg-white/70 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 input-enhanced transition-all duration-300 text-slate-900 font-medium"
+                                            placeholder="Enter new password"
+                                        >
+                                        <button type="button" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Confirm Password -->
+                                <div class="input-group">
+                                    <label class="block text-sm font-bold text-slate-700 mb-3">
+                                        <i class="fas fa-check-double mr-2 text-primary-500"></i>
+                                        Confirm Password
+                                    </label>
+                                    <div class="relative">
+                                        <input 
+                                            type="password" 
+                                            name="confirm_password"
+                                            id="confirmPassword"
+                                            required
+                                            class="w-full px-5 py-4 pr-12 bg-white/70 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 input-enhanced transition-all duration-300 text-slate-900 font-medium"
+                                            placeholder="Confirm new password"
+                                        >
+                                        <div id="matchIndicator" class="absolute right-4 top-1/2 transform -translate-y-1/2 hidden">
+                                            <i class="fas fa-check text-success-500"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Two-Factor Authentication -->
+                            <div class="bg-primary-50 border border-primary-200 rounded-2xl p-6">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h3 class="text-lg font-bold text-slate-900 mb-2">Two-Factor Authentication</h3>
+                                        <p class="text-slate-600 mb-4">Add an extra layer of security to your account</p>
+                                        <span class="bg-warning-100 text-warning-700 px-3 py-1 rounded-full text-sm font-bold">Not Enabled</span>
+                                    </div>
+                                    <button class="btn-primary text-white px-6 py-3 rounded-xl font-semibold">
+                                        Enable 2FA
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Sessions -->
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h3 class="text-lg font-bold text-slate-900">Active Sessions</h3>
+                                    <button class="text-error-600 hover:text-error-700 font-semibold text-sm">
+                                        Logout All Devices
+                                    </button>
+                                </div>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between items-center p-3 bg-white rounded-xl border border-slate-100">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-8 h-8 bg-success-100 rounded-lg flex items-center justify-center">
+                                                <i class="fas fa-desktop text-success-600 text-sm"></i>
+                                            </div>
+                                            <div>
+                                                <p class="font-semibold text-slate-900">Current Session</p>
+                                                <p class="text-sm text-slate-500">Chrome on Windows • San Francisco, CA</p>
+                                            </div>
+                                        </div>
+                                        <span class="bg-success-100 text-success-700 px-2 py-1 rounded-lg text-xs font-bold">Active</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Save Button -->
+                            <div class="flex justify-end space-x-4 pt-6 border-t border-slate-200">
+                                <button 
+                                    type="button" 
+                                    class="border-2 border-slate-200 text-slate-700 px-8 py-3 rounded-xl font-semibold hover:bg-slate-50 transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button 
+                                    type="submit" 
+                                    class="btn-primary text-white px-8 py-3 rounded-xl font-semibold"
+                                >
+                                    Update Password
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Preferences Tab -->
+                    <div id="preferencesTab" class="tab-content glass-card rounded-2xl shadow-strong p-8 hidden">
+                        <div class="flex justify-between items-center mb-8">
+                            <div>
+                                <h2 class="text-2xl font-bold font-space text-slate-900 mb-2">Preferences</h2>
+                                <p class="text-slate-600">Customize your FinTrack experience</p>
+                            </div>
+                            <div class="bg-secondary-50 border border-secondary-200 rounded-xl p-3">
+                                <i class="fas fa-sliders-h text-secondary-600"></i>
+                            </div>
+                        </div>
+
+                        <form id="preferencesForm" class="space-y-8">
+                            <!-- Theme Selection -->
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900 mb-4">Theme</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <label class="relative cursor-pointer">
+                                        <input type="radio" name="theme" value="light" checked class="sr-only">
+                                        <div class="bg-white border-2 border-primary-500 rounded-xl p-4 text-center transition-all duration-300">
+                                            <div class="w-12 h-12 bg-slate-100 rounded-lg mx-auto mb-3 flex items-center justify-center">
+                                                <i class="fas fa-sun text-yellow-500"></i>
+                                            </div>
+                                            <p class="font-semibold text-slate-900">Light Mode</p>
+                                        </div>
+                                    </label>
+                                    <label class="relative cursor-pointer">
+                                        <input type="radio" name="theme" value="dark" class="sr-only">
+                                        <div class="bg-white border-2 border-slate-200 rounded-xl p-4 text-center hover:border-primary-300 transition-all duration-300">
+                                            <div class="w-12 h-12 bg-slate-800 rounded-lg mx-auto mb-3 flex items-center justify-center">
+                                                <i class="fas fa-moon text-blue-400"></i>
+                                            </div>
+                                            <p class="font-semibold text-slate-900">Dark Mode</p>
+                                        </div>
+                                    </label>
+                                    <label class="relative cursor-pointer">
+                                        <input type="radio" name="theme" value="auto" class="sr-only">
+                                        <div class="bg-white border-2 border-slate-200 rounded-xl p-4 text-center hover:border-primary-300 transition-all duration-300">
+                                            <div class="w-12 h-12 bg-gradient-to-r from-yellow-400 to-blue-600 rounded-lg mx-auto mb-3 flex items-center justify-center">
+                                                <i class="fas fa-adjust text-white"></i>
+                                            </div>
+                                            <p class="font-semibold text-slate-900">Auto</p>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Date Format -->
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-3">
+                                    <i class="fas fa-calendar mr-2 text-primary-500"></i>
+                                    Date Format
+                                </label>
+                                <select class="w-full px-5 py-4 bg-white/70 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 input-enhanced transition-all duration-300 text-slate-900 font-medium">
+                                    <option value="MM/DD/YYYY">MM/DD/YYYY (US Format)</option>
+                                    <option value="DD/MM/YYYY" selected>DD/MM/YYYY (European Format)</option>
+                                    <option value="YYYY-MM-DD">YYYY-MM-DD (ISO Format)</option>
+                                </select>
+                            </div>
+
+                            <!-- Language -->
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-3">
+                                    <i class="fas fa-globe mr-2 text-primary-500"></i>
+                                    Language
+                                </label>
+                                <select class="w-full px-5 py-4 bg-white/70 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 input-enhanced transition-all duration-300 text-slate-900 font-medium">
+                                    <option value="en" selected>🇺🇸 English</option>
+                                    <option value="fr">🇫🇷 Français</option>
+                                    <option value="es">🇪🇸 Español</option>
+                                    <option value="ar">🇸🇦 العربية</option>
+                                    <option value="de">🇩🇪 Deutsch</option>
+                                </select>
+                            </div>
+
+                            <!-- Dashboard Preferences -->
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6">
+                                <h3 class="text-lg font-bold text-slate-900 mb-4">Dashboard Settings</h3>
+                                <div class="space-y-4">
+                                    <label class="flex items-center justify-between cursor-pointer">
+                                        <div>
+                                            <p class="font-semibold text-slate-900">Show Recent Transactions</p>
+                                            <p class="text-sm text-slate-600">Display recent transactions on dashboard</p>
+                                        </div>
+                                        <div class="relative">
+                                            <input type="checkbox" checked class="sr-only">
+                                            <div class="w-12 h-6 bg-primary-500 rounded-full shadow-inner toggle-switch"></div>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center justify-between cursor-pointer">
+                                        <div>
+                                            <p class="font-semibold text-slate-900">Budget Alerts</p>
+                                            <p class="text-sm text-slate-600">Get notified when approaching budget limits</p>
+                                        </div>
+                                        <div class="relative">
+                                            <input type="checkbox" checked class="sr-only">
+                                            <div class="w-12 h-6 bg-primary-500 rounded-full shadow-inner toggle-switch"></div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Save Button -->
+                            <div class="flex justify-end space-x-4 pt-6 border-t border-slate-200">
+                                <button 
+                                    type="button" 
+                                    class="border-2 border-slate-200 text-slate-700 px-8 py-3 rounded-xl font-semibold hover:bg-slate-50 transition-colors"
+                                >
+                                    Reset to Default
+                                </button>
+                                <button 
+                                    type="submit" 
+                                    class="btn-primary text-white px-8 py-3 rounded-xl font-semibold"
+                                >
+                                    Save Preferences
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Notifications Tab -->
+                    <div id="notificationsTab" class="tab-content glass-card rounded-2xl shadow-strong p-8 hidden">
+                        <div class="flex justify-between items-center mb-8">
+                            <div>
+                                <h2 class="text-2xl font-bold font-space text-slate-900 mb-2">Notification Settings</h2>
+                                <p class="text-slate-600">Manage how and when you receive notifications</p>
+                            </div>
+                            <div class="bg-warning-50 border border-warning-200 rounded-xl p-3">
+                                <i class="fas fa-bell text-warning-600"></i>
+                            </div>
+                        </div>
+
+                        <form id="notificationsForm" class="space-y-8">
+                            <!-- Email Notifications -->
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6">
+                                <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center">
+                                    <i class="fas fa-envelope mr-2 text-primary-500"></i>
+                                    Email Notifications
+                                </h3>
+                                <div class="space-y-4">
+                                    <label class="flex items-center justify-between cursor-pointer">
+                                        <div>
+                                            <p class="font-semibold text-slate-900">Weekly Summary</p>
+                                            <p class="text-sm text-slate-600">Receive weekly financial summary reports</p>
+                                        </div>
+                                        <div class="relative">
+                                            <input type="checkbox" checked class="sr-only">
+                                            <div class="w-12 h-6 bg-primary-500 rounded-full shadow-inner toggle-switch"></div>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center justify-between cursor-pointer">
+                                        <div>
+                                            <p class="font-semibold text-slate-900">Budget Alerts</p>
+                                            <p class="text-sm text-slate-600">Get notified when approaching budget limits</p>
+                                        </div>
+                                        <div class="relative">
+                                            <input type="checkbox" checked class="sr-only">
+                                            <div class="w-12 h-6 bg-primary-500 rounded-full shadow-inner toggle-switch"></div>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center justify-between cursor-pointer">
+                                        <div>
+                                            <p class="font-semibold text-slate-900">Security Alerts</p>
+                                            <p class="text-sm text-slate-600">Important security and login notifications</p>
+                                        </div>
+                                        <div class="relative">
+                                            <input type="checkbox" checked class="sr-only">
+                                            <div class="w-12 h-6 bg-primary-500 rounded-full shadow-inner toggle-switch"></div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Push Notifications -->
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6">
+                                <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center">
+                                    <i class="fas fa-mobile-alt mr-2 text-primary-500"></i>
+                                    Push Notifications
+                                </h3>
+                                <div class="space-y-4">
+                                    <label class="flex items-center justify-between cursor-pointer">
+                                        <div>
+                                            <p class="font-semibold text-slate-900">Transaction Alerts</p>
+                                            <p class="text-sm text-slate-600">Instant notifications for new transactions</p>
+                                        </div>
+                                        <div class="relative">
+                                            <input type="checkbox" class="sr-only">
+                                            <div class="w-12 h-6 bg-slate-300 rounded-full shadow-inner toggle-switch"></div>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center justify-between cursor-pointer">
+                                        <div>
+                                            <p class="font-semibold text-slate-900">Goal Milestones</p>
+                                            <p class="text-sm text-slate-600">Celebrate when you reach savings goals</p>
+                                        </div>
+                                        <div class="relative">
+                                            <input type="checkbox" checked class="sr-only">
+                                            <div class="w-12 h-6 bg-primary-500 rounded-full shadow-inner toggle-switch"></div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Save Button -->
+                            <div class="flex justify-end space-x-4 pt-6 border-t border-slate-200">
+                                <button 
+                                    type="button" 
+                                    class="border-2 border-slate-200 text-slate-700 px-8 py-3 rounded-xl font-semibold hover:bg-slate-50 transition-colors"
+                                >
+                                    Test Notifications
+                                </button>
+                                <button 
+                                    type="submit" 
+                                    class="btn-primary text-white px-8 py-3 rounded-xl font-semibold"
+                                >
+                                    Save Settings
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Privacy Tab -->
+                    <div id="privacyTab" class="tab-content glass-card rounded-2xl shadow-strong p-8 hidden">
+                        <div class="flex justify-between items-center mb-8">
+                            <div>
+                                <h2 class="text-2xl font-bold font-space text-slate-900 mb-2">Privacy Settings</h2>
+                                <p class="text-slate-600">Control your data privacy and account visibility</p>
+                            </div>
+                            <div class="bg-success-50 border border-success-200 rounded-xl p-3">
+                                <i class="fas fa-user-shield text-success-600"></i>
+                            </div>
+                        </div>
+
+                        <form id="privacyForm" class="space-y-8">
+                            <!-- Data Privacy -->
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6">
+                                <h3 class="text-lg font-bold text-slate-900 mb-4">Data Privacy</h3>
+                                <div class="space-y-4">
+                                    <label class="flex items-center justify-between cursor-pointer">
+                                        <div>
+                                            <p class="font-semibold text-slate-900">Analytics & Improvement</p>
+                                            <p class="text-sm text-slate-600">Help improve FinTrack with anonymous usage data</p>
+                                        </div>
+                                        <div class="relative">
+                                            <input type="checkbox" checked class="sr-only">
+                                            <div class="w-12 h-6 bg-primary-500 rounded-full shadow-inner toggle-switch"></div>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center justify-between cursor-pointer">
+                                        <div>
+                                            <p class="font-semibold text-slate-900">Personalized Recommendations</p>
+                                            <p class="text-sm text-slate-600">Receive personalized financial recommendations</p>
+                                        </div>
+                                        <div class="relative">
+                                            <input type="checkbox" checked class="sr-only">
+                                            <div class="w-12 h-6 bg-primary-500 rounded-full shadow-inner toggle-switch"></div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Account Actions -->
+                            <div class="bg-error-50 border border-error-200 rounded-2xl p-6">
+                                <h3 class="text-lg font-bold text-error-800 mb-4">Danger Zone</h3>
+                                <div class="space-y-4">
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <p class="font-semibold text-slate-900">Export Account Data</p>
+                                            <p class="text-sm text-slate-600">Download all your account data</p>
+                                        </div>
+                                        <button class="border-2 border-primary-500 text-primary-600 px-6 py-2 rounded-xl font-semibold hover:bg-primary-50 transition-colors">
+                                            Export Data
+                                        </button>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <p class="font-semibold text-slate-900">Delete Account</p>
+                                            <p class="text-sm text-slate-600">Permanently delete your account and all data</p>
+                                        </div>
+                                        <button class="border-2 border-error-500 text-error-600 px-6 py-2 rounded-xl font-semibold hover:bg-error-50 transition-colors">
+                                            Delete Account
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Save Button -->
+                            <div class="flex justify-end space-x-4 pt-6 border-t border-slate-200">
+                                <button 
+                                    type="submit" 
+                                    class="btn-primary text-white px-8 py-3 rounded-xl font-semibold"
+                                >
+                                    Save Privacy Settings
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Enhanced Footer -->
+    <footer class="bg-slate-900 text-white py-12">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-8 h-8 gradient-primary rounded-lg flex items-center justify-center">
+                            <i class="fas fa-chart-line text-white text-sm"></i>
+                        </div>
+                        <span class="text-lg font-bold font-space">FinTrack</span>
+                    </div>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Take control of your personal finances with our intuitive platform.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Navigation</h4>
+                    <ul class="space-y-2 text-sm text-slate-400">
+                        <li><a href="/dashboard" class="hover:text-white transition-colors">Dashboard</a></li>
+                        <li><a href="/transactions" class="hover:text-white transition-colors">Transactions</a></li>
+                        <li><a href="/budgets" class="hover:text-white transition-colors">Budgets</a></li>
+                        <li><a href="/profile" class="hover:text-white transition-colors">Profile</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Support</h4>
+                    <ul class="space-y-2 text-sm text-slate-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Help Center</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Connect</h4>
+                    <div class="flex space-x-3">
+                        <a href="#" class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center hover:bg-primary-600 transition-colors text-sm">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center hover:bg-primary-600 transition-colors text-sm">
+                            <i class="fab fa-linkedin"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 mt-8 pt-8 text-center text-slate-400 text-sm">
+                <p>&copy; 2024 FinTrack. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Tab switching functionality
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        function switchTab(tabName) {
+            // Update buttons
+            tabButtons.forEach(btn => {
+                btn.classList.remove('active', 'text-primary-600');
+                btn.classList.add('text-slate-600');
+                const icon = btn.querySelector('i');
+                icon.classList.remove('text-primary-500');
+                icon.classList.add('text-slate-400');
+            });
+            
+            const activeButton = document.querySelector(`[data-tab="${tabName}"]`);
+            activeButton.classList.add('active', 'text-primary-600');
+            activeButton.classList.remove('text-slate-600');
+            const activeIcon = activeButton.querySelector('i');
+            activeIcon.classList.add('text-primary-500');
+            activeIcon.classList.remove('text-slate-400');
+            
+            // Update content
+            tabContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            document.getElementById(`${tabName}Tab`).classList.remove('hidden');
+        }
+        
+        // Add event listeners to tab buttons
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const tabName = button.getAttribute('data-tab');
+                switchTab(tabName);
+            });
+        });
+        
+        // Avatar upload functionality
+        const avatarUpload = document.querySelector('.avatar-upload');
+        const avatarInput = document.getElementById('avatarInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        
+        avatarUpload.addEventListener('click', () => {
+            avatarInput.click();
+        });
+        
+        uploadBtn.addEventListener('click', () => {
+            avatarInput.click();
+        });
+        
+        // Profile form submission
+        const profileForm = document.getElementById('profileForm');
+        const saveProfileBtn = document.getElementById('saveProfileBtn');
+        const saveProfileText = document.getElementById('saveProfileText');
+        const saveProfileIcon = document.getElementById('saveProfileIcon');
+        const saveProfileSpinner = document.getElementById('saveProfileSpinner');
+        
+        profileForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Show loading spinner
+            saveProfileText.classList.add('invisible');
+            saveProfileSpinner.classList.remove('hidden');
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Hide loading spinner
+                saveProfileText.classList.remove('invisible');
+                saveProfileSpinner.classList.add('hidden');
+                
+                // Show success message
+                const successMessage = document.getElementById('successMessage');
+                successMessage.classList.remove('hidden');
+                successMessage.querySelector('.font-medium').innerText = 'Profile updated successfully!';
+                
+                // Hide success message after 3 seconds
+                setTimeout(() => {
+                    successMessage.classList.add('hidden');
+                }, 3000);
+            }, 2000);
+        });
+        
+        // Security form submission
+        const securityForm = document.getElementById('securityForm');
+        
+        securityForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Show loading spinner
+            saveProfileText.classList.add('invisible');
+            saveProfileSpinner.classList.remove('hidden');
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Hide loading spinner
+                saveProfileText.classList.remove('invisible');
+                saveProfileSpinner.classList.add('hidden');
+                
+                // Show success message
+                const successMessage = document.getElementById('successMessage');
+                successMessage.classList.remove('hidden');
+                successMessage.querySelector('.font-medium').innerText = 'Security settings updated successfully!';
+                
+                // Hide success message after 3 seconds
+                setTimeout(() => {
+                    successMessage.classList.add('hidden');
+                }, 3000);
+            }, 2000);
+        });
+        
+        // Preferences form submission
+        const preferencesForm = document.getElementById('preferencesForm');
+        
+        preferencesForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Show loading spinner
+            saveProfileText.classList.add('invisible');
+            saveProfileSpinner.classList.remove('hidden');
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Hide loading spinner
+                saveProfileText.classList.remove('invisible');
+                saveProfileSpinner.classList.add('hidden');
+                
+                // Show success message
+                const successMessage = document.getElementById('successMessage');
+                successMessage.classList.remove('hidden');
+                successMessage.querySelector('.font-medium').innerText = 'Preferences saved successfully!';
+                
+                // Hide success message after 3 seconds
+                setTimeout(() => {
+                    successMessage.classList.add('hidden');
+                }, 3000);
+            }, 2000);
+        });
+        
+        // Notifications form submission
+        const notificationsForm = document.getElementById('notificationsForm');
+        
+        notificationsForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Show loading spinner
+            saveProfileText.classList.add('invisible');
+            saveProfileSpinner.classList.remove('hidden');
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Hide loading spinner
+                saveProfileText.classList.remove('invisible');
+                saveProfileSpinner.classList.add('hidden');
+                
+                // Show success message
+                const successMessage = document.getElementById('successMessage');
+                successMessage.classList.remove('hidden');
+                successMessage.querySelector('.font-medium').innerText = 'Notification settings updated!';
+                
+                // Hide success message after 3 seconds
+                setTimeout(() => {
+                    successMessage.classList.add('hidden');
+                }, 3000);
+            }, 2000);
+        });
+        
+        // Privacy form submission
+        const privacyForm = document.getElementById('privacyForm');
+        
+        privacyForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Show loading spinner
+            saveProfileText.classList.add('invisible');
+            saveProfileSpinner.classList.remove('hidden');
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Hide loading spinner
+                saveProfileText.classList.remove('invisible');
+                saveProfileSpinner.classList.add('hidden');
+                
+                // Show success message
+                const successMessage = document.getElementById('successMessage');
+                successMessage.classList.remove('hidden');
+                successMessage.querySelector('.font-medium').innerText = 'Privacy settings saved!';
+                
+                // Hide success message after 3 seconds
+                setTimeout(() => {
+                    successMessage.classList.add('hidden');
+                }, 3000);
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

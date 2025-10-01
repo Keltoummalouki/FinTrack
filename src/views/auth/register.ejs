@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join FinTrack - Personal Finance Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                        'space': ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                            950: '#082f49'
+                        },
+                        secondary: {
+                            50: '#fdf4ff',
+                            500: '#a855f7',
+                            600: '#9333ea',
+                            700: '#7c3aed'
+                        },
+                        success: {
+                            50: '#ecfdf5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857'
+                        },
+                        warning: {
+                            50: '#fffbeb',
+                            500: '#f59e0b',
+                            600: '#d97706'
+                        },
+                        error: {
+                            50: '#fef2f2',
+                            500: '#ef4444',
+                            600: '#dc2626'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.6s ease-out',
+                        'slide-up': 'slideUp 0.4s ease-out',
+                        'slide-down': 'slideDown 0.3s ease-out',
+                        'scale-in': 'scaleIn 0.3s ease-out',
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'bounce-gentle': 'bounceGentle 2s ease-in-out infinite',
+                        'shimmer': 'shimmer 2s linear infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        slideDown: {
+                            '0%': { transform: 'translateY(-10px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-15px)' }
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 20px rgba(14, 165, 233, 0.3)' },
+                            '100%': { boxShadow: '0 0 30px rgba(14, 165, 233, 0.6)' }
+                        },
+                        bounceGentle: {
+                            '0%, 100%': { transform: 'translateY(0%)' },
+                            '50%': { transform: 'translateY(-5%)' }
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' }
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04)',
+                        'medium': '0 4px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 20px -5px rgba(0, 0, 0, 0.04)',
+                        'strong': '0 10px 40px -10px rgba(0, 0, 0, 0.15)',
+                        'glow': '0 0 30px rgba(14, 165, 233, 0.3)',
+                        'inner-glow': 'inset 0 0 20px rgba(14, 165, 233, 0.1)'
+                    },
+                    backdropBlur: {
+                        'xs': '2px',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .gradient-primary {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 50%, #0369a1 100%);
+        }
+        
+        .gradient-secondary {
+            background: linear-gradient(135deg, #a855f7 0%, #9333ea 50%, #7c3aed 100%);
+        }
+        
+        .gradient-bg {
+            background: 
+                radial-gradient(ellipse at top left, rgba(14, 165, 233, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at top right, rgba(168, 85, 247, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom left, rgba(34, 197, 94, 0.05) 0%, transparent 50%),
+                linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+        
+        .input-enhanced {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        
+        .input-enhanced:focus {
+            transform: translateY(-1px);
+            box-shadow: 
+                0 10px 25px -5px rgba(14, 165, 233, 0.15),
+                0 0 0 1px rgba(14, 165, 233, 0.3);
+        }
+        
+        .input-enhanced:focus::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #0ea5e9, #a855f7, #10b981);
+            border-radius: inherit;
+            z-index: -1;
+            filter: blur(8px);
+            opacity: 0.3;
+        }
+        
+        .password-strength-bar {
+            height: 3px;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: left;
+            border-radius: 2px;
+        }
+        
+        .strength-very-weak { 
+            width: 20%; 
+            background: linear-gradient(90deg, #ef4444, #f97316);
+        }
+        .strength-weak { 
+            width: 40%; 
+            background: linear-gradient(90deg, #f59e0b, #eab308);
+        }
+        .strength-medium { 
+            width: 60%; 
+            background: linear-gradient(90deg, #3b82f6, #6366f1);
+        }
+        .strength-strong { 
+            width: 80%; 
+            background: linear-gradient(90deg, #10b981, #059669);
+        }
+        .strength-very-strong { 
+            width: 100%; 
+            background: linear-gradient(90deg, #10b981, #059669, #047857);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 50%, #0369a1 100%);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 15px 35px -5px rgba(14, 165, 233, 0.4),
+                0 0 20px rgba(14, 165, 233, 0.3);
+        }
+        
+        .success-animation {
+            animation: successPulse 0.8s ease-out;
+        }
+        
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.02); }
+            50% { transform: scale(1.05); }
+            75% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        
+        .floating-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.4) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .particle:nth-child(1) { width: 10px; height: 10px; left: 10%; animation-delay: 0s; }
+        .particle:nth-child(2) { width: 6px; height: 6px; left: 70%; animation-delay: 2s; }
+        .particle:nth-child(3) { width: 8px; height: 8px; left: 90%; animation-delay: 4s; }
+        .particle:nth-child(4) { width: 12px; height: 12px; left: 30%; animation-delay: 1s; }
+        .particle:nth-child(5) { width: 4px; height: 4px; left: 50%; animation-delay: 3s; }
+        
+        .shimmer-text {
+            background: linear-gradient(90deg, #1e293b, #0ea5e9, #1e293b);
+            background-size: 200% 100%;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s linear infinite;
+        }
+        
+        .social-btn {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .social-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.1) 0%, transparent 70%);
+            transition: all 0.4s ease;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+        }
+        
+        .social-btn:hover::before {
+            width: 200px;
+            height: 200px;
+        }
+        
+        .tooltip {
+            position: relative;
+        }
+        
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+        
+        .tooltip:hover::after {
+            opacity: 1;
+            visibility: visible;
+            bottom: calc(100% + 5px);
+        }
+    </style>
+</head>
+
+<body class="font-inter gradient-bg min-h-screen relative overflow-x-hidden">
+    
+    <!-- Floating Particles Background -->
+    <div class="floating-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+    
+    <!-- Enhanced Navigation -->
+    <nav class="relative z-50">
+        <div class="glass-morphism border-b border-white/20">
+            <div class="container mx-auto px-6 py-4">
+                <div class="flex justify-between items-center">
+                    <!-- Premium Logo -->
+                    <a href="/" class="flex items-center space-x-4 group">
+                        <div class="relative">
+                            <div class="w-12 h-12 gradient-primary rounded-2xl flex items-center justify-center transform group-hover:rotate-12 transition-all duration-500 shadow-glow">
+                                <i class="fas fa-chart-line text-white text-xl"></i>
+                            </div>
+                            <div class="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full animate-bounce-gentle shadow-lg"></div>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="text-2xl font-bold font-space shimmer-text">
+                                FinTrack
+                            </span>
+                            <span class="text-xs text-primary-600 font-medium tracking-wider uppercase">
+                                Premium
+                            </span>
+                        </div>
+                    </a>
+
+                    <!-- Navigation Links -->
+                    <div class="hidden md:flex items-center space-x-8">
+                        <a href="/" class="text-slate-600 hover:text-primary-600 transition-all duration-300 font-medium relative group">
+                            Home
+                            <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-primary-500 transition-all duration-300 group-hover:w-full"></span>
+                        </a>
+                        <a href="/features" class="text-slate-600 hover:text-primary-600 transition-all duration-300 font-medium relative group">
+                            Features
+                            <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-primary-500 transition-all duration-300 group-hover:w-full"></span>
+                        </a>
+                        <a href="/pricing" class="text-slate-600 hover:text-primary-600 transition-all duration-300 font-medium relative group">
+                            Pricing
+                            <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-primary-500 transition-all duration-300 group-hover:w-full"></span>
+                        </a>
+                        <a href="/login" class="px-6 py-2.5 bg-white/60 backdrop-blur-sm border border-primary-200 text-primary-700 hover:bg-primary-50 font-semibold rounded-xl transition-all duration-300 hover:shadow-lg">
+                            Sign In
+                        </a>
+                    </div>
+
+                    <!-- Mobile Menu Button -->
+                    <button class="md:hidden p-3 rounded-xl hover:bg-white/20 transition-colors backdrop-blur-sm">
+                        <i class="fas fa-bars text-slate-700 text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow py-16">
+        <div class="container mx-auto px-6">
+            
+            <!-- Hero Section -->
+            <div class="text-center mb-16 animate-fade-in">
+                <div class="inline-flex items-center justify-center w-24 h-24 gradient-primary rounded-3xl mb-8 animate-float shadow-glow">
+                    <i class="fas fa-rocket text-white text-3xl"></i>
+                </div>
+                <h1 class="text-5xl md:text-7xl font-bold font-space text-slate-900 mb-6 leading-tight">
+                    Start Your
+                    <span class="shimmer-text bg-gradient-to-r from-primary-600 via-secondary-600 to-success-600 bg-clip-text text-transparent">
+                        Financial Journey
+                    </span>
+                </h1>
+                <p class="text-xl md:text-2xl text-slate-600 max-w-3xl mx-auto leading-relaxed font-medium">
+                    Take control of your personal finances with our intuitive, secure, and powerful platform designed for modern money management
+                </p>
+                
+                <!-- Trust Indicators -->
+                <div class="flex justify-center items-center space-x-8 mt-8 opacity-60">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-shield-alt text-success-500"></i>
+                        <span class="text-sm font-medium">Bank-level Security</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-users text-primary-500"></i>
+                        <span class="text-sm font-medium">50k+ Users</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-star text-warning-500"></i>
+                        <span class="text-sm font-medium">4.9/5 Rating</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Registration Form -->
+            <div class="max-w-xl mx-auto">
+                <div class="glass-card rounded-3xl shadow-strong p-10 animate-scale-in">
+                    
+                    <!-- Form Header -->
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-bold font-space text-slate-900 mb-2">Create Your Account</h2>
+                        <p class="text-slate-600">Join thousands of users managing their finances smarter</p>
+                    </div>
+                    
+                    <!-- Progress Steps -->
+                    <div class="flex justify-center mb-8">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 gradient-primary rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-white text-sm"></i>
+                            </div>
+                            <div class="w-12 h-1 bg-primary-200"></div>
+                            <div class="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center">
+                                <i class="fas fa-check text-slate-400 text-sm"></i>
+                            </div>
+                            <div class="w-12 h-1 bg-slate-200"></div>
+                            <div class="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center">
+                                <i class="fas fa-star text-slate-400 text-sm"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Messages -->
+                    <div id="messageContainer" class="mb-6 hidden">
+                        <div id="successMessage" class="hidden bg-success-50 border border-success-200 text-success-800 px-4 py-4 rounded-2xl animate-slide-down">
+                            <div class="flex items-center">
+                                <i class="fas fa-check-circle mr-3 text-lg"></i>
+                                <span class="font-medium"></span>
+                            </div>
+                        </div>
+                        <div id="errorMessage" class="hidden bg-error-50 border border-error-200 text-error-800 px-4 py-4 rounded-2xl animate-slide-down">
+                            <div class="flex items-center">
+                                <i class="fas fa-exclamation-triangle mr-3 text-lg"></i>
+                                <span class="font-medium"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="registerForm" method="POST" action="/api/auth/register" class="space-y-6">
+                        
+                        <!-- Full Name -->
+                        <div class="input-group">
+                            <label class="block text-sm font-bold text-slate-700 mb-3">
+                                <i class="fas fa-user mr-2 text-primary-500"></i>
+                                Full Name
+                            </label>
+                            <input 
+                                type="text" 
+                                name="name"
+                                required
+                                class="w-full px-5 py-4 bg-white/70 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 input-enhanced transition-all duration-300 text-slate-900 font-medium placeholder-slate-400"
+                                placeholder="Enter your full name"
+                            >
+                        </div>
+
+                        <!-- Email Address -->
+                        <div class="input-group">
+                            <label class="block text-sm font-bold text-slate-700 mb-3">
+                                <i class="fas fa-envelope mr-2 text-primary-500"></i>
+                                Email Address
+                            </label>
+                            <input 
+                                type="email" 
+                                name="email"
+                                required
+                                class="w-full px-5 py-4 bg-white/70 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 input-enhanced transition-all duration-300 text-slate-900 font-medium placeholder-slate-400"
+                                placeholder="your@email.com"
+                            >
+                        </div>
+
+                        <!-- Password -->
+                        <div class="input-group">
+                            <label class="block text-sm font-bold text-slate-700 mb-3">
+                                <i class="fas fa-lock mr-2 text-primary-500"></i>
+                                Password
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="password" 
+                                    name="password"
+                                    id="password"
+                                    required
+                                    class="w-full px-5 py-4 pr-14 bg-white/70 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 input-enhanced transition-all duration-300 text-slate-900 font-medium placeholder-slate-400"
+                                    placeholder="Create a secure password"
+                                >
+                                <button type="button" id="togglePassword" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors tooltip" data-tooltip="Show/Hide Password">
+                                    <i class="fas fa-eye text-lg"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- Enhanced Password Strength Indicator -->
+                            <div class="mt-4 space-y-3">
+                                <div class="flex space-x-1">
+                                    <div id="strength-bar-1" class="password-strength-bar bg-slate-200 rounded-full flex-1"></div>
+                                    <div id="strength-bar-2" class="password-strength-bar bg-slate-200 rounded-full flex-1"></div>
+                                    <div id="strength-bar-3" class="password-strength-bar bg-slate-200 rounded-full flex-1"></div>
+                                    <div id="strength-bar-4" class="password-strength-bar bg-slate-200 rounded-full flex-1"></div>
+                                    <div id="strength-bar-5" class="password-strength-bar bg-slate-200 rounded-full flex-1"></div>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span id="strength-text" class="text-sm text-slate-500 font-semibold">Password Strength</span>
+                                    <div class="flex space-x-2">
+                                        <div id="length-check" class="tooltip" data-tooltip="8+ characters">
+                                            <i class="fas fa-times text-slate-400 text-sm"></i>
+                                        </div>
+                                        <div id="upper-check" class="tooltip" data-tooltip="Uppercase letter">
+                                            <i class="fas fa-times text-slate-400 text-sm"></i>
+                                        </div>
+                                        <div id="lower-check" class="tooltip" data-tooltip="Lowercase letter">
+                                            <i class="fas fa-times text-slate-400 text-sm"></i>
+                                        </div>
+                                        <div id="number-check" class="tooltip" data-tooltip="Number">
+                                            <i class="fas fa-times text-slate-400 text-sm"></i>
+                                        </div>
+                                        <div id="special-check" class="tooltip" data-tooltip="Special character">
+                                            <i class="fas fa-times text-slate-400 text-sm"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div class="input-group">
+                            <label class="block text-sm font-bold text-slate-700 mb-3">
+                                <i class="fas fa-check-double mr-2 text-primary-500"></i>
+                                Confirm Password
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="password" 
+                                    name="password_confirmation"
+                                    id="confirmPassword"
+                                    required
+                                    class="w-full px-5 py-4 pr-14 bg-white/70 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 input-enhanced transition-all duration-300 text-slate-900 font-medium placeholder-slate-400"
+                                    placeholder="Confirm your password"
+                                >
+                                <div id="match-indicator" class="absolute right-4 top-1/2 transform -translate-y-1/2 hidden">
+                                    <i class="fas fa-check text-success-500 text-lg"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Currency Selection -->
+                        <div class="input-group">
+                            <label class="block text-sm font-bold text-slate-700 mb-3">
+                                <i class="fas fa-coins mr-2 text-primary-500"></i>
+                                Preferred Currency
+                            </label>
+                            <select 
+                                name="currency"
+                                class="w-full px-5 py-4 bg-white/70 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 input-enhanced transition-all duration-300 text-slate-900 font-medium"
+                            >
+                                <option value="USD">🇺🇸 USD - US Dollar</option>
+                                <option value="EUR">🇪🇺 EUR - Euro</option>
+                                <option value="GBP">🇬🇧 GBP - British Pound</option>
+                                <option value="MAD" selected>🇲🇦 MAD - Moroccan Dirham</option>
+                                <option value="JPY">🇯🇵 JPY - Japanese Yen</option>
+                                <option value="CHF">🇨🇭 CHF - Swiss Franc</option>
+                                <option value="CAD">🇨🇦 CAD - Canadian Dollar</option>
+                                <option value="AUD">🇦🇺 AUD - Australian Dollar</option>
+                            </select>
+                        </div>
+
+                        <!-- Terms and Privacy -->
+                        <div class="flex items-start space-x-4 p-5 bg-gradient-to-r from-primary-50 to-secondary-50 rounded-2xl border border-primary-100">
+                            <input 
+                                type="checkbox" 
+                                id="terms" 
+                                name="terms"
+                                required
+                                class="mt-1.5 w-5 h-5 text-primary-600 border-primary-300 rounded-lg focus:ring-primary-500 transition-all duration-300"
+                            >
+                            <label for="terms" class="text-sm text-slate-700 leading-relaxed font-medium">
+                                I agree to the 
+                                <a href="/terms" class="text-primary-600 hover:text-primary-700 font-bold underline decoration-primary-200 hover:decoration-primary-400 transition-all duration-300">
+                                    Terms of Service
+                                </a> 
+                                and 
+                                <a href="/privacy" class="text-primary-600 hover:text-primary-700 font-bold underline decoration-primary-200 hover:decoration-primary-400 transition-all duration-300">
+                                    Privacy Policy
+                                </a>
+                            </label>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button 
+                            type="submit" 
+                            id="submitBtn"
+                            class="w-full btn-primary text-white py-5 px-8 rounded-2xl font-bold text-lg flex items-center justify-center space-x-3 disabled:opacity-50 disabled:cursor-not-allowed shadow-strong relative overflow-hidden"
+                        >
+                            <span id="submitText">Create My Account</span>
+                            <i id="submitIcon" class="fas fa-arrow-right text-xl"></i>
+                            <div id="submitSpinner" class="hidden">
+                                <i class="fas fa-spinner fa-spin text-xl"></i>
+                            </div>
+                        </button>
+
+                        <!-- Sign In Link -->
+                        <div class="text-center pt-6">
+                            <p class="text-slate-600 font-medium">
+                                Already have an account? 
+                                <a href="/login" class="text-primary-600 hover:text-primary-700 font-bold transition-colors duration-300 ml-1">
+                                    Sign In
+                                </a>
+                            </p>
+                        </div>
+                    </form>
+
+                    <!-- Divider -->
+                    <div class="flex items-center my-10">
+                        <div class="flex-grow border-t border-slate-200"></div>
+                        <span class="mx-6 text-slate-500 font-bold bg-white px-4 py-2 rounded-full text-sm border border-slate-200">OR</span>
+                        <div class="flex-grow border-t border-slate-200"></div>
+                    </div>
+
+                    <!-- Social Authentication -->
+                    <div class="space-y-4">
+                        <button class="w-full social-btn flex items-center justify-center space-x-4 bg-white border-2 border-slate-200 py-4 rounded-2xl hover:border-primary-300 hover:shadow-lg transition-all duration-300 font-semibold text-slate-700 relative">
+                            <i class="fab fa-google text-red-500 text-xl"></i>
+                            <span>Continue with Google</span>
+                        </button>
+                        <button class="w-full social-btn flex items-center justify-center space-x-4 bg-white border-2 border-slate-200 py-4 rounded-2xl hover:border-primary-300 hover:shadow-lg transition-all duration-300 font-semibold text-slate-700 relative">
+                            <i class="fab fa-apple text-slate-800 text-xl"></i>
+                            <span>Continue with Apple</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Enhanced Footer -->
+    <footer class="glass-morphism border-t border-white/20 py-12 mt-20">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div class="md:col-span-2">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 gradient-primary rounded-xl flex items-center justify-center">
+                            <i class="fas fa-chart-line text-white"></i>
+                        </div>
+                        <span class="text-xl font-bold font-space text-slate-900">FinTrack</span>
+                    </div>
+                    <p class="text-slate-600 leading-relaxed max-w-md">
+                        Empowering individuals to take control of their financial future with intelligent insights and seamless money management.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-4">Product</h4>
+                    <ul class="space-y-2 text-slate-600">
+                        <li><a href="#" class="hover:text-primary-600 transition-colors">Features</a></li>
+                        <li><a href="#" class="hover:text-primary-600 transition-colors">Pricing</a></li>
+                        <li><a href="#" class="hover:text-primary-600 transition-colors">Security</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-4">Support</h4>
+                    <ul class="space-y-2 text-slate-600">
+                        <li><a href="#" class="hover:text-primary-600 transition-colors">Help Center</a></li>
+                        <li><a href="#" class="hover:text-primary-600 transition-colors">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-primary-600 transition-colors">Privacy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-slate-200 mt-8 pt-8 text-center text-slate-500">
+                <p>&copy; 2024 FinTrack. All rights reserved. Made with ❤️ for financial freedom.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Enhanced JavaScript with improved functionality
+        const form = document.getElementById('registerForm');
+        const password = document.getElementById('password');
+        const confirmPassword = document.getElementById('confirmPassword');
+        const togglePassword = document.getElementById('togglePassword');
+        const submitBtn = document.getElementById('submitBtn');
+        const submitText = document.getElementById('submitText');
+        const submitIcon = document.getElementById('submitIcon');
+        const submitSpinner = document.getElementById('submitSpinner');
+        const messageContainer = document.getElementById('messageContainer');
+        const successMessage = document.getElementById('successMessage');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // Enhanced password strength elements
+        const strengthBars = [
+            document.getElementById('strength-bar-1'),
+            document.getElementById('strength-bar-2'),
+            document.getElementById('strength-bar-3'),
+            document.getElementById('strength-bar-4'),
+            document.getElementById('strength-bar-5')
+        ];
+        const strengthText = document.getElementById('strength-text');
+        const checks = {
+            length: document.getElementById('length-check'),
+            upper: document.getElementById('upper-check'),
+            lower: document.getElementById('lower-check'),
+            number: document.getElementById('number-check'),
+            special: document.getElementById('special-check')
+        };
+
+        // Toggle password visibility with enhanced animation
+        togglePassword.addEventListener('click', () => {
+            const type = password.type === 'password' ? 'text' : 'password';
+            password.type = type;
+            
+            const icon = togglePassword.querySelector('i');
+            icon.style.transform = 'scale(0.8)';
+            
+            setTimeout(() => {
+                icon.className = type === 'password' ? 'fas fa-eye text-lg' : 'fas fa-eye-slash text-lg';
+                icon.style.transform = 'scale(1)';
+            }, 150);
+        });
+
+        // Enhanced password strength validation
+        password.addEventListener('input', () => {
+            const value = password.value;
+            let strength = 0;
+            const criteria = {
+                length: value.length >= 8,
+                upper: /[A-Z]/.test(value),
+                lower: /[a-z]/.test(value),
+                number: /[0-9]/.test(value),
+                special: /[^A-Za-z0-9]/.test(value)
+            };
+
+            // Update check indicators with smooth transitions
+            Object.keys(criteria).forEach(key => {
+                const check = checks[key];
+                const isValid = criteria[key];
+                
+                if (isValid) {
+                    check.innerHTML = '<i class="fas fa-check text-success-500 text-sm"></i>';
+                    strength++;
+                } else {
+                    check.innerHTML = '<i class="fas fa-times text-slate-400 text-sm"></i>';
+                }
+                
+                // Add scale animation
+                check.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                    check.style.transform = 'scale(1)';
+                }, 200);
+            });
+
+            updateStrengthBars(strength);
+        });
+
+        // Enhanced password confirmation validation
+        confirmPassword.addEventListener('input', () => {
+            const match = password.value === confirmPassword.value && confirmPassword.value.length > 0;
+            const indicator = document.getElementById('match-indicator');
+            
+            if (match) {
+                indicator.classList.remove('hidden');
+                indicator.innerHTML = '<i class="fas fa-check text-success-500 text-lg"></i>';
+                confirmPassword.classList.add('border-success-300', 'bg-success-50');
+                confirmPassword.classList.remove('border-error-300', 'bg-error-50');
+            } else if (confirmPassword.value.length > 0) {
+                indicator.classList.remove('hidden');
+                indicator.innerHTML = '<i class="fas fa-times text-error-500 text-lg"></i>';
+                confirmPassword.classList.add('border-error-300', 'bg-error-50');
+                confirmPassword.classList.remove('border-success-300', 'bg-success-50');
+            } else {
+                indicator.classList.add('hidden');
+                confirmPassword.classList.remove('border-success-300', 'bg-success-50', 'border-error-300', 'bg-error-50');
+            }
+        });
+
+        function updateStrengthBars(strength) {
+            // Reset all bars with smooth transition
+            strengthBars.forEach((bar, index) => {
+                bar.className = 'password-strength-bar bg-slate-200 rounded-full flex-1';
+                bar.style.transform = 'scaleX(0)';
+                
+                setTimeout(() => {
+                    bar.style.transform = 'scaleX(1)';
+                }, index * 50);
+            });
+
+            // Enhanced strength classes and texts
+            const strengthClasses = [
+                '',
+                'strength-very-weak',
+                'strength-weak',
+                'strength-medium',
+                'strength-strong',
+                'strength-very-strong'
+            ];
+
+            const strengthTexts = [
+                'Enter password...',
+                'Very Weak',
+                'Weak',
+                'Medium',
+                'Strong',
+                'Very Strong'
+            ];
+
+            const strengthColors = [
+                'text-slate-500',
+                'text-error-500',
+                'text-warning-500',
+                'text-primary-500',
+                'text-success-500',
+                'text-success-600'
+            ];
+
+            // Update active bars with staggered animation
+            for (let i = 0; i < strength; i++) {
+                setTimeout(() => {
+                    strengthBars[i].className = `password-strength-bar ${strengthClasses[strength]} rounded-full flex-1`;
+                }, i * 100);
+            }
+
+            strengthText.textContent = strengthTexts[strength];
+            strengthText.className = `text-sm font-semibold ${strengthColors[strength]} transition-colors duration-300`;
+        }
+
+        // Enhanced form submission with better UX
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Enhanced loading state
+            submitBtn.disabled = true;
+            submitBtn.classList.add('animate-pulse');
+            submitText.textContent = 'Creating Account...';
+            submitIcon.classList.add('hidden');
+            submitSpinner.classList.remove('hidden');
+
+            try {
+                const formData = new FormData(form);
+                const data = Object.fromEntries(formData);
+
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Enhanced success state
+                    showMessage(successMessage, 'Account created successfully! Redirecting to dashboard...');
+                    form.classList.add('success-animation');
+                    
+                    submitBtn.classList.remove('btn-primary');
+                    submitBtn.classList.add('bg-success-500', 'hover:bg-success-600');
+                    submitText.textContent = 'Success!';
+                    submitSpinner.classList.add('hidden');
+                    submitIcon.classList.remove('hidden');
+                    submitIcon.className = 'fas fa-check text-xl';
+                    
+                    setTimeout(() => {
+                        window.location.href = result.redirect || '/dashboard';
+                    }, 2500);
+                } else {
+                    throw new Error(result.message || 'Failed to create account');
+                }
+
+            } catch (error) {
+                showMessage(errorMessage, error.message);
+                resetSubmitButton();
+            }
+        });
+
+        function showMessage(element, message) {
+            messageContainer.classList.remove('hidden');
+            element.classList.remove('hidden');
+            element.querySelector('span').textContent = message;
+            
+            // Add entrance animation
+            element.style.transform = 'translateY(-20px)';
+            element.style.opacity = '0';
+            
+            setTimeout(() => {
+                element.style.transform = 'translateY(0)';
+                element.style.opacity = '1';
+            }, 100);
+        }
+
+        function resetSubmitButton() {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('animate-pulse');
+            submitText.textContent = 'Create My Account';
+            submitIcon.classList.remove('hidden');
+            submitIcon.className = 'fas fa-arrow-right text-xl';
+            submitSpinner.classList.add('hidden');
+        }
+
+        // Enhanced intersection observer for animations
+        const observerOptions = {
+            threshold: 0.2,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('animate-slide-up');
+                    }, index * 150);
+                }
+            });
+        }, observerOptions);
+
+        // Observe form elements for staggered animations
+        document.querySelectorAll('.input-group').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Add subtle parallax effect to background
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const particles = document.querySelectorAll('.particle');
+            
+            particles.forEach((particle, index) => {
+                const speed = 0.5 + (index * 0.1);
+                particle.style.transform = `translateY(${scrolled * speed}px)`;
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+    <!-- Carte Solde Actuel -->
+    <div class="bg-white p-6 rounded-xl shadow-sm border">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-gray-700">Solde actuel</h3>
+            <i class="fas fa-wallet text-purple-500 text-xl"></i>
+        </div>
+        <p class="text-3xl font-bold text-green-600 mt-2">2 450,00 €</p>
+        <p class="text-sm text-gray-500 mt-1">+150,00 € ce mois</p>
+    </div>
+
+    <!-- Carte Revenus -->
+    <div class="bg-white p-6 rounded-xl shadow-sm border">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-gray-700">Revenus</h3>
+            <i class="fas fa-arrow-down text-green-500 text-xl"></i>
+        </div>
+        <p class="text-3xl font-bold text-green-600 mt-2">3 200,00 €</p>
+        <p class="text-sm text-gray-500 mt-1">Mois en cours</p>
+    </div>
+
+    <!-- Carte Dépenses -->
+    <div class="bg-white p-6 rounded-xl shadow-sm border">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-gray-700">Dépenses</h3>
+            <i class="fas fa-arrow-up text-red-500 text-xl"></i>
+        </div>
+        <p class="text-3xl font-bold text-red-600 mt-2">750,00 €</p>
+        <p class="text-sm text-gray-500 mt-1">Mois en cours</p>
+    </div>
+</div>
+
+<!-- Graphiques et autres contenus spécifiques au dashboard -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white p-6 rounded-xl shadow-sm border">
+        <h3 class="text-lg font-semibold text-gray-700 mb-4">Dépenses par catégorie</h3>
+        <canvas id="categoryChart" width="400" height="200"></canvas>
+    </div>
+    
+    <div class="bg-white p-6 rounded-xl shadow-sm border">
+        <h3 class="text-lg font-semibold text-gray-700 mb-4">Tendances mensuelles</h3>
+        <canvas id="trendChart" width="400" height="200"></canvas>
+    </div>
+</div>

@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - FinTrack</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                        'space': ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                            950: '#082f49'
+                        },
+                        secondary: {
+                            50: '#fdf4ff',
+                            500: '#a855f7',
+                            600: '#9333ea',
+                            700: '#7c3aed'
+                        },
+                        success: {
+                            50: '#ecfdf5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857'
+                        },
+                        warning: {
+                            50: '#fffbeb',
+                            500: '#f59e0b',
+                            600: '#d97706'
+                        },
+                        error: {
+                            50: '#fef2f2',
+                            500: '#ef4444',
+                            600: '#dc2626'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.6s ease-out',
+                        'slide-up': 'slideUp 0.4s ease-out',
+                        'slide-down': 'slideDown 0.3s ease-out',
+                        'scale-in': 'scaleIn 0.3s ease-out',
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'bounce-gentle': 'bounceGentle 2s ease-in-out infinite',
+                        'shimmer': 'shimmer 2s linear infinite',
+                        'pulse-soft': 'pulseSoft 3s ease-in-out infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        slideDown: {
+                            '0%': { transform: 'translateY(-10px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-15px)' }
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 20px rgba(14, 165, 233, 0.3)' },
+                            '100%': { boxShadow: '0 0 30px rgba(14, 165, 233, 0.6)' }
+                        },
+                        bounceGentle: {
+                            '0%, 100%': { transform: 'translateY(0%)' },
+                            '50%': { transform: 'translateY(-5%)' }
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' }
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0.7' }
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04)',
+                        'medium': '0 4px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 20px -5px rgba(0, 0, 0, 0.04)',
+                        'strong': '0 10px 40px -10px rgba(0, 0, 0, 0.15)',
+                        'glow': '0 0 30px rgba(14, 165, 233, 0.3)',
+                        'inner-glow': 'inset 0 0 20px rgba(14, 165, 233, 0.1)'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .gradient-primary {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 50%, #0369a1 100%);
+        }
+        
+        .gradient-bg {
+            background: 
+                radial-gradient(ellipse at top left, rgba(14, 165, 233, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at top right, rgba(168, 85, 247, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom left, rgba(34, 197, 94, 0.05) 0%, transparent 50%),
+                linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+        
+        .input-enhanced {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        
+        .input-enhanced:focus {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 10px 25px -5px rgba(14, 165, 233, 0.15),
+                0 0 0 1px rgba(14, 165, 233, 0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 50%, #0369a1 100%);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 15px 35px -5px rgba(14, 165, 233, 0.4),
+                0 0 20px rgba(14, 165, 233, 0.3);
+        }
+        
+        .social-btn {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .social-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.1) 0%, transparent 70%);
+            transition: all 0.4s ease;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+        }
+        
+        .social-btn:hover::before {
+            width: 200px;
+            height: 200px;
+        }
+        
+        .shimmer-text {
+            background: linear-gradient(90deg, #1e293b, #0ea5e9, #1e293b);
+            background-size: 200% 100%;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s linear infinite;
+        }
+        
+        .floating-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.4) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .particle:nth-child(1) { width: 8px; height: 8px; left: 15%; animation-delay: 0s; }
+        .particle:nth-child(2) { width: 12px; height: 12px; left: 85%; animation-delay: 2s; }
+        .particle:nth-child(3) { width: 6px; height: 6px; left: 70%; animation-delay: 4s; }
+        .particle:nth-child(4) { width: 10px; height: 10px; left: 25%; animation-delay: 1s; }
+        
+        .success-animation {
+            animation: successPulse 0.8s ease-out;
+        }
+        
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.02); }
+            50% { transform: scale(1.05); }
+            75% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        
+        .feature-card {
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body class="font-inter gradient-bg min-h-screen relative overflow-x-hidden">
+    
+    <!-- Floating Particles Background -->
+    <div class="floating-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+    
+    <!-- Enhanced Navigation -->
+    <nav class="relative z-50">
+        <div class="glass-morphism border-b border-white/20">
+            <div class="container mx-auto px-6 py-4">
+                <div class="flex justify-between items-center">
+                    <!-- Premium Logo -->
+                    <a href="/" class="flex items-center space-x-4 group">
+                        <div class="relative">
+                            <div class="w-12 h-12 gradient-primary rounded-2xl flex items-center justify-center transform group-hover:rotate-12 transition-all duration-500 shadow-glow">
+                                <i class="fas fa-chart-line text-white text-xl"></i>
+                            </div>
+                            <div class="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full animate-bounce-gentle shadow-lg"></div>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="text-2xl font-bold font-space shimmer-text">
+                                FinTrack
+                            </span>
+                            <span class="text-xs text-primary-600 font-medium tracking-wider uppercase">
+                                Premium
+                            </span>
+                        </div>
+                    </a>
+
+                    <!-- Navigation Links -->
+                    <div class="hidden md:flex items-center space-x-8">
+                        <a href="/" class="text-slate-600 hover:text-primary-600 transition-all duration-300 font-medium relative group">
+                            Home
+                            <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-primary-500 transition-all duration-300 group-hover:w-full"></span>
+                        </a>
+                        <a href="/features" class="text-slate-600 hover:text-primary-600 transition-all duration-300 font-medium relative group">
+                            Features
+                            <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-primary-500 transition-all duration-300 group-hover:w-full"></span>
+                        </a>
+                        <a href="/pricing" class="text-slate-600 hover:text-primary-600 transition-all duration-300 font-medium relative group">
+                            Pricing
+                            <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-primary-500 transition-all duration-300 group-hover:w-full"></span>
+                        </a>
+                        <a href="/register" class="px-6 py-2.5 bg-white/60 backdrop-blur-sm border border-primary-200 text-primary-700 hover:bg-primary-50 font-semibold rounded-xl transition-all duration-300 hover:shadow-lg">
+                            Sign Up
+                        </a>
+                    </div>
+
+                    <!-- Mobile Menu Button -->
+                    <button id="mobileMenuBtn" class="md:hidden p-3 rounded-xl hover:bg-white/20 transition-colors backdrop-blur-sm">
+                        <i class="fas fa-bars text-slate-700 text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- Mobile Menu -->
+                <div id="mobileMenu" class="hidden md:hidden py-6 border-t border-white/20 mt-4">
+                    <div class="flex flex-col space-y-4">
+                        <a href="/" class="text-slate-600 hover:text-primary-600 transition-colors font-medium">Home</a>
+                        <a href="/features" class="text-slate-600 hover:text-primary-600 transition-colors font-medium">Features</a>
+                        <a href="/pricing" class="text-slate-600 hover:text-primary-600 transition-colors font-medium">Pricing</a>
+                        <a href="/register" class="text-primary-600 hover:text-primary-700 font-semibold">Sign Up</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex items-center justify-center py-16">
+        <div class="container mx-auto px-6">
+            
+            <!-- Welcome Section -->
+            <div class="text-center mb-12 animate-fade-in">
+                <div class="inline-flex items-center justify-center w-20 h-20 gradient-primary rounded-2xl mb-6 animate-float shadow-glow">
+                    <i class="fas fa-lock text-white text-2xl"></i>
+                </div>
+                <h1 class="text-4xl md:text-5xl font-bold font-space text-slate-900 mb-4">
+                    Welcome 
+                    <span class="shimmer-text bg-gradient-to-r from-primary-600 via-secondary-600 to-success-600 bg-clip-text text-transparent">
+                        Back
+                    </span>
+                </h1>
+                <p class="text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed font-medium">
+                    Sign in to your FinTrack account and continue managing your finances with confidence
+                </p>
+            </div>
+
+            <!-- Login Form -->
+            <div class="max-w-md mx-auto">
+                <div class="glass-card rounded-3xl shadow-strong p-10 animate-scale-in">
+                    
+                    <!-- Form Header -->
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-bold font-space text-slate-900 mb-2">Sign In</h2>
+                        <p class="text-slate-600">Access your financial dashboard</p>
+                    </div>
+                    
+                    <!-- Messages -->
+                    <div id="messageContainer" class="mb-6 hidden">
+                        <div id="successMessage" class="hidden bg-success-50 border border-success-200 text-success-800 px-4 py-4 rounded-2xl animate-slide-down">
+                            <div class="flex items-center">
+                                <i class="fas fa-check-circle mr-3 text-lg"></i>
+                                <span class="font-medium"></span>
+                            </div>
+                        </div>
+                        <div id="errorMessage" class="hidden bg-error-50 border border-error-200 text-error-800 px-4 py-4 rounded-2xl animate-slide-down">
+                            <div class="flex items-center">
+                                <i class="fas fa-exclamation-triangle mr-3 text-lg"></i>
+                                <span class="font-medium"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="loginForm" method="POST" action="/api/auth/login" class="space-y-6">
+                        
+                        <!-- Email Address -->
+                        <div class="input-group">
+                            <label class="block text-sm font-bold text-slate-700 mb-3">
+                                <i class="fas fa-envelope mr-2 text-primary-500"></i>
+                                Email Address
+                            </label>
+                            <input 
+                                type="email" 
+                                name="email"
+                                id="email"
+                                required
+                                class="w-full px-5 py-4 bg-white/70 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 input-enhanced transition-all duration-300 text-slate-900 font-medium placeholder-slate-400"
+                                placeholder="Enter your email address"
+                                value=""
+                            >
+                            <span class="text-sm text-error-500 hidden mt-2" id="emailError">Please enter a valid email address</span>
+                        </div>
+
+                        <!-- Password -->
+                        <div class="input-group">
+                            <label class="block text-sm font-bold text-slate-700 mb-3">
+                                <i class="fas fa-lock mr-2 text-primary-500"></i>
+                                Password
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="password" 
+                                    name="password"
+                                    id="password"
+                                    required
+                                    class="w-full px-5 py-4 pr-14 bg-white/70 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 input-enhanced transition-all duration-300 text-slate-900 font-medium placeholder-slate-400"
+                                    placeholder="Enter your password"
+                                    value=""
+                                >
+                                <button type="button" id="togglePassword" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
+                                    <i class="fas fa-eye text-lg"></i>
+                                </button>
+                            </div>
+                            <span class="text-sm text-error-500 hidden mt-2" id="passwordError">Password is required</span>
+                        </div>
+
+                        <!-- Remember Me & Forgot Password -->
+                        <div class="flex items-center justify-between">
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input 
+                                    type="checkbox" 
+                                    name="remember" 
+                                    id="remember"
+                                    class="w-5 h-5 text-primary-600 border-primary-300 rounded-lg focus:ring-primary-500 transition-all duration-300"
+                                >
+                                <span class="text-sm text-slate-600 font-medium">Remember me</span>
+                            </label>
+                            <a href="/forgot-password" class="text-sm text-primary-600 hover:text-primary-700 font-semibold transition-colors duration-300">
+                                Forgot password?
+                            </a>
+                        </div>
+
+                        <!-- Demo Mode -->
+                        <div class="bg-primary-50 border border-primary-200 rounded-xl p-4">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-play text-primary-600 text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-slate-800">Try Demo Mode</h4>
+                                        <p class="text-xs text-slate-600">Explore with sample data</p>
+                                    </div>
+                                </div>
+                                <button type="button" id="demoLogin" class="px-4 py-2 bg-primary-500 text-white text-sm font-semibold rounded-xl hover:bg-primary-600 transition-colors duration-300">
+                                    Load Demo
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button 
+                            type="submit" 
+                            id="submitBtn"
+                            class="w-full btn-primary text-white py-5 px-8 rounded-2xl font-bold text-lg flex items-center justify-center space-x-3 disabled:opacity-50 disabled:cursor-not-allowed shadow-strong relative overflow-hidden"
+                        >
+                            <span id="submitText">Sign In</span>
+                            <i id="submitIcon" class="fas fa-arrow-right text-xl"></i>
+                            <div id="submitSpinner" class="hidden">
+                                <i class="fas fa-spinner fa-spin text-xl"></i>
+                            </div>
+                        </button>
+
+                        <!-- Sign Up Link -->
+                        <div class="text-center pt-6">
+                            <p class="text-slate-600 font-medium">
+                                Don't have an account? 
+                                <a href="/register" class="text-primary-600 hover:text-primary-700 font-bold transition-colors duration-300 ml-1">
+                                    Sign Up
+                                </a>
+                            </p>
+                        </div>
+                    </form>
+
+                    <!-- Divider -->
+                    <div class="flex items-center my-10">
+                        <div class="flex-grow border-t border-slate-200"></div>
+                        <span class="mx-6 text-slate-500 font-bold bg-white px-4 py-2 rounded-full text-sm border border-slate-200">OR</span>
+                        <div class="flex-grow border-t border-slate-200"></div>
+                    </div>
+
+                    <!-- Social Authentication -->
+                    <div class="space-y-4">
+                        <button class="w-full social-btn flex items-center justify-center space-x-4 bg-white border-2 border-slate-200 py-4 rounded-2xl hover:border-primary-300 hover:shadow-lg transition-all duration-300 font-semibold text-slate-700 relative">
+                            <i class="fab fa-google text-red-500 text-xl"></i>
+                            <span>Continue with Google</span>
+                        </button>
+                        <button class="w-full social-btn flex items-center justify-center space-x-4 bg-white border-2 border-slate-200 py-4 rounded-2xl hover:border-primary-300 hover:shadow-lg transition-all duration-300 font-semibold text-slate-700 relative">
+                            <i class="fab fa-apple text-slate-800 text-xl"></i>
+                            <span>Continue with Apple</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Feature Cards -->
+            <div class="max-w-4xl mx-auto mt-16 grid grid-cols-1 md:grid-cols-3 gap-8 animate-fade-in">
+                <div class="feature-card glass-card rounded-2xl p-6 text-center shadow-medium">
+                    <div class="w-16 h-16 gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-glow">
+                        <i class="fas fa-shield-alt text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">Bank-Level Security</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Your financial data is protected with enterprise-grade encryption and security protocols.</p>
+                </div>
+                
+                <div class="feature-card glass-card rounded-2xl p-6 text-center shadow-medium">
+                    <div class="w-16 h-16 bg-gradient-to-br from-success-500 to-success-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-glow">
+                        <i class="fas fa-sync-alt text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">Real-Time Sync</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Access your financial data anywhere, anytime with seamless cross-device synchronization.</p>
+                </div>
+                
+                <div class="feature-card glass-card rounded-2xl p-6 text-center shadow-medium">
+                    <div class="w-16 h-16 bg-gradient-to-br from-secondary-500 to-secondary-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-glow">
+                        <i class="fas fa-chart-line text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">Smart Analytics</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Get intelligent insights and personalized recommendations to optimize your financial health.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Enhanced Footer -->
+    <footer class="glass-morphism border-t border-white/20 py-12 mt-20">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div class="md:col-span-2">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 gradient-primary rounded-xl flex items-center justify-center">
+                            <i class="fas fa-chart-line text-white"></i>
+                        </div>
+                        <span class="text-xl font-bold font-space text-slate-900">FinTrack</span>
+                    </div>
+                    <p class="text-slate-600 leading-relaxed max-w-md">
+                        Empowering individuals to take control of their financial future with intelligent insights and seamless money management.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-4">Product</h4>
+                    <ul class="space-y-2 text-slate-600">
+                        <li><a href="#" class="hover:text-primary-600 transition-colors">Features</a></li>
+                        <li><a href="#" class="hover:text-primary-600 transition-colors">Pricing</a></li>
+                        <li><a href="#" class="hover:text-primary-600 transition-colors">Security</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-4">Support</h4>
+                    <ul class="space-y-2 text-slate-600">
+                        <li><a href="#" class="hover:text-primary-600 transition-colors">Help Center</a></li>
+                        <li><a href="#" class="hover:text-primary-600 transition-colors">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-primary-600 transition-colors">Privacy Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-slate-200 mt-8 pt-8 text-center text-slate-500">
+                <p>&copy; 2024 FinTrack. All rights reserved. Made with ❤️ for financial freedom.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Enhanced JavaScript for login functionality
+        const form = document.getElementById('loginForm');
+        const email = document.getElementById('email');
+        const password = document.getElementById('password');
+        const remember = document.getElementById('remember');
+        const togglePassword = document.getElementById('togglePassword');
+        const submitBtn = document.getElementById('submitBtn');
+        const submitText = document.getElementById('submitText');
+        const submitIcon = document.getElementById('submitIcon');
+        const submitSpinner = document.getElementById('submitSpinner');
+        const demoLogin = document.getElementById('demoLogin');
+        const messageContainer = document.getElementById('messageContainer');
+        const successMessage = document.getElementById('successMessage');
+        const errorMessage = document.getElementById('errorMessage');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        // Toggle password visibility with enhanced animation
+        togglePassword.addEventListener('click', () => {
+            const type = password.type === 'password' ? 'text' : 'password';
+            password.type = type;
+            
+            const icon = togglePassword.querySelector('i');
+            icon.style.transform = 'scale(0.8)';
+            
+            setTimeout(() => {
+                icon.className = type === 'password' ? 'fas fa-eye text-lg' : 'fas fa-eye-slash text-lg';
+                icon.style.transform = 'scale(1)';
+            }, 150);
+        });
+
+        // Demo login functionality
+        demoLogin.addEventListener('click', () => {
+            email.value = 'keltoummalouki@gmail.com';
+            password.value = 'KeLtOuM2016@.';
+            remember.checked = true;
+            
+            // Show demo loaded message
+            showMessage(successMessage, 'Demo credentials loaded! Click "Sign In" to continue.');
+            
+            // Add highlight effect to demo fields
+            email.classList.add('ring-2', 'ring-primary-300', 'bg-primary-50');
+            password.classList.add('ring-2', 'ring-primary-300', 'bg-primary-50');
+            
+            setTimeout(() => {
+                email.classList.remove('ring-2', 'ring-primary-300', 'bg-primary-50');
+                password.classList.remove('ring-2', 'ring-primary-300', 'bg-primary-50');
+            }, 3000);
+        });
+
+        // Enhanced form validation
+        function validateForm() {
+            let isValid = true;
+            hideAllErrors();
+            hideMessage(errorMessage);
+            
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!email.value.trim() || !emailRegex.test(email.value)) {
+                showError('emailError', 'Please enter a valid email address');
+                email.classList.add('border-error-300', 'bg-error-50');
+                isValid = false;
+            } else {
+                email.classList.remove('border-error-300', 'bg-error-50');
+            }
+            
+            // Password validation
+            if (!password.value.trim()) {
+                showError('passwordError', 'Password is required');
+                password.classList.add('border-error-300', 'bg-error-50');
+                isValid = false;
+            } else {
+                password.classList.remove('border-error-300', 'bg-error-50');
+            }
+            
+            return isValid;
+        }
+
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            errorElement.classList.remove('hidden');
+        }
+
+        function hideAllErrors() {
+            const errorElements = document.querySelectorAll('[id$="Error"]');
+            errorElements.forEach(element => {
+                element.classList.add('hidden');
+            });
+        }
+
+        function showMessage(element, message) {
+            messageContainer.classList.remove('hidden');
+            element.classList.remove('hidden');
+            element.querySelector('span').textContent = message;
+            
+            // Add entrance animation
+            element.style.transform = 'translateY(-20px)';
+            element.style.opacity = '0';
+            
+            setTimeout(() => {
+                element.style.transform = 'translateY(0)';
+                element.style.opacity = '1';
+            }, 100);
+            
+            // Auto hide success messages
+            if (element === successMessage) {
+                setTimeout(() => {
+                    hideMessage(element);
+                }, 5000);
+            }
+        }
+
+        function hideMessage(element) {
+            element.style.transform = 'translateY(-20px)';
+            element.style.opacity = '0';
+            
+            setTimeout(() => {
+                element.classList.add('hidden');
+                messageContainer.classList.add('hidden');
+            }, 300);
+        }
+
+        // Enhanced form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!validateForm()) {
+                return;
+            }
+            
+            // Enhanced loading state
+            submitBtn.disabled = true;
+            submitBtn.classList.add('animate-pulse');
+            submitText.textContent = 'Signing In...';
+            submitIcon.classList.add('hidden');
+            submitSpinner.classList.remove('hidden');
+            
+            try {
+                const formData = new FormData(form);
+                const data = Object.fromEntries(formData);
+
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Enhanced success state
+                    showMessage(successMessage, 'Login successful! Redirecting to dashboard...');
+                    form.classList.add('success-animation');
+                    
+                    submitBtn.classList.remove('btn-primary');
+                    submitBtn.classList.add('bg-success-500', 'hover:bg-success-600');
+                    submitText.textContent = 'Success!';
+                    submitSpinner.classList.add('hidden');
+                    submitIcon.classList.remove('hidden');
+                    submitIcon.className = 'fas fa-check text-xl';
+                    
+                    setTimeout(() => {
+                        window.location.href = result.redirect || '/dashboard';
+                    }, 2000);
+                } else {
+                    throw new Error(result.message || 'Login failed');
+                }
+
+            } catch (error) {
+                showMessage(errorMessage, error.message || 'An error occurred. Please try again.');
+                resetSubmitButton();
+            }
+        });
+
+        function resetSubmitButton() {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('animate-pulse');
+            submitText.textContent = 'Sign In';
+            submitIcon.classList.remove('hidden');
+            submitIcon.className = 'fas fa-arrow-right text-xl';
+            submitSpinner.classList.add('hidden');
+        }
+
+        // Mobile menu toggle
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            const icon = mobileMenuBtn.querySelector('i');
+            
+            if (mobileMenu.classList.contains('hidden')) {
+                icon.className = 'fas fa-bars text-slate-700 text-xl';
+            } else {
+                icon.className = 'fas fa-times text-slate-700 text-xl';
+            }
+        });
+
+        // Enhanced input focus effects
+        const inputs = document.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.addEventListener('focus', () => {
+                input.parentElement.classList.add('ring-2', 'ring-primary-200');
+            });
+            
+            input.addEventListener('blur', () => {
+                input.parentElement.classList.remove('ring-2', 'ring-primary-200');
+            });
+        });
+
+        // Parallax effect for background particles
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const particles = document.querySelectorAll('.particle');
+            
+            particles.forEach((particle, index) => {
+                const speed = 0.3 + (index * 0.1);
+                particle.style.transform = `translateY(${scrolled * speed}px)`;
+            });
+        });
+
+        // Enhanced animations on scroll
+        const observerOptions = {
+            threshold: 0.2,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('animate-slide-up');
+                    }, index * 100);
+                }
+            });
+        }, observerOptions);
+
+        // Observe feature cards for staggered animations
+        document.querySelectorAll('.feature-card').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
