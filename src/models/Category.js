@@ -99,6 +99,7 @@ Category.createDefaultCategories = async function(userId) {
 
 
 Category.getUserCategories = async function(userId, type = null) {
+    //  Condition to getData
     const whereClause = {
         user_id: userId,
         is_active: true
@@ -109,6 +110,7 @@ Category.getUserCategories = async function(userId, type = null) {
     }
     
     return await this.findAll({
+        //  Condition to getData
         where: whereClause,
         order: [['name', 'ASC']]
     });

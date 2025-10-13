@@ -8,12 +8,14 @@ import expressLayouts from 'express-ejs-layouts';
 
 import User from './models/User.js';
 import Category from "./models/Category.js";
-// import Transaction from "./models/Transaction.js";
+import Budget from "./models/Budget.js";
+import Transaction from "./models/Transaction.js";
 import SavingGoal from "./models/SavingGoal.js";
 import SavingGoalContribution from "./models/SavingGoalContribution.js";
 
 import authRoutes from './routes/auth.js';    
 import viewRoutes from './routes/views.js';
+import apiRoutes from './routes/api/index.js'; 
 
 const app = express();
 
@@ -34,7 +36,7 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, '../public')));
 
 app.use(session({
-    secret: process.env.SESSION_SECRET || 'your-secret-key',
+    secret: process.env.SESSION_SECRET || '476f313f125524231d486a460362ff2fd8a7ff52e34f21910250eaadee9b7919',
     resave: false,
     saveUninitialized: false,
     cookie: { 
@@ -52,8 +54,9 @@ app.use((req, res, next) => {
 });
 
 
-app.use('/api/auth', authRoutes);  
-app.use('/', viewRoutes);
+app.use('/api/auth', authRoutes);     // Routes d'authentification
+app.use('/api', apiRoutes);           // NOUVEAU: Routes API
+app.use('/', viewRoutes);             // Routes des vues
 
 const initDatabase = async () => {
     try {

@@ -86,6 +86,69 @@
 <!-- Overlay pour mobile -->
 <div class="fixed inset-0 bg-black bg-opacity-50 z-30 md:hidden" id="mobileOverlay" style="display: none;" onclick="toggleMobileMenu()"></div>
 
+<nav class="bg-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="flex justify-between h-16">
+            <div class="flex">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="/" class="text-xl font-bold text-gray-800">FinTrack</a>
+                </div>
+
+                <!-- Navigation principale -->
+                <% if (user) { %>
+                <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+                    <a href="/dashboard" 
+                       class="<%= activePage === 'dashboard' ? 'border-blue-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700' %> inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                        Dashboard
+                    </a>
+                    <a href="/dashboard/transactions" 
+                       class="<%= activePage === 'transactions' ? 'border-blue-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700' %> inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                        Transactions
+                    </a>
+                    <a href="/dashboard/categories" 
+                       class="<%= activePage === 'categories' ? 'border-blue-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700' %> inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                        Categories
+                    </a>
+                    <a href="/dashboard/budgets" 
+                       class="<%= activePage === 'budgets' ? 'border-blue-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700' %> inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                        Budgets
+                    </a>
+                    <a href="/dashboard/savings" 
+                       class="<%= activePage === 'savings' ? 'border-blue-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700' %> inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                        Savings
+                    </a>
+                </div>
+                <% } %>
+            </div>
+
+            <!-- Menu utilisateur -->
+            <div class="hidden sm:ml-6 sm:flex sm:items-center">
+                <% if (user) { %>
+                    <div class="ml-3 relative">
+                        <div>
+                            <span class="text-gray-700">Hello, <%= user.name %>!</span>
+                            <a href="/profile" class="ml-4 text-gray-500 hover:text-gray-700">Profile</a>
+                            <a href="/logout" class="ml-4 text-gray-500 hover:text-gray-700">Logout</a>
+                        </div>
+                    </div>
+                <% } else { %>
+                    <div class="space-x-4">
+                        <a href="/login" 
+                           class="<%= activePage === 'login' ? 'bg-blue-500 text-white' : 'text-gray-500 hover:text-gray-700' %> px-3 py-2 rounded-md text-sm font-medium">
+                            Login
+                        </a>
+                        <a href="/register" 
+                           class="<%= activePage === 'register' ? 'bg-blue-500 text-white' : 'bg-blue-500 hover:bg-blue-700 text-white' %> px-3 py-2 rounded-md text-sm font-medium">
+                            Register
+                        </a>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</nav>
+
 <script>
     function toggleMobileMenu() {
         const sidebar = document.getElementById('sidebar');

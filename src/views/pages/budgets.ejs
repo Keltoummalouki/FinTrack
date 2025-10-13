@@ -1,0 +1,440 @@
+<div class="container mx-auto px-4 py-8">
+    <!-- Header + actions -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800">Budgets</h1>
+            <p class="text-gray-500 text-sm">Suivez vos budgets, leur progression et les risques.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <button id="exportBudgetsCsv" class="px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200">
+                <i class="fas fa-file-csv mr-2"></i>Exporter
+            </button>
+            <button id="refreshBudgets" class="px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200" title="Recharger">
+                <i class="fas fa-sync"></i>
+            </button>
+            <button id="addBudgetBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg">
+                Créer un budget
+            </button>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div id="budgetFilters" class="grid grid-cols-1 md:grid-cols-5 gap-3 mb-6">
+        <div>
+            <label class="block text-xs text-gray-500 mb-1">Période</label>
+            <select id="budgetRangeSelect" class="w-full py-2 px-3 rounded-lg border border-gray-200">
+                <option value="active" selected>Actifs (en cours)</option>
+                <option value="month">Ce mois</option>
+                <option value="quarter">Ce trimestre</option>
+                <option value="year">Cette année</option>
+                <option value="custom">Personnalisée</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-xs text-gray-500 mb-1">Début</label>
+            <input id="startDate" type="date" class="w-full py-2 px-3 rounded-lg border border-gray-200" disabled />
+        </div>
+        <div>
+            <label class="block text-xs text-gray-500 mb-1">Fin</label>
+            <input id="endDate" type="date" class="w-full py-2 px-3 rounded-lg border border-gray-200" disabled />
+        </div>
+        <div>
+            <label class="block text-xs text-gray-500 mb-1">Catégorie</label>
+            <select id="categorySelect" class="w-full py-2 px-3 rounded-lg border border-gray-200">
+                <option value="">Toutes</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-xs text-gray-500 mb-1">Trier</label>
+            <select id="sortSelect" class="w-full py-2 px-3 rounded-lg border border-gray-200">
+                <option value="util_desc">Utilisation décroissante</option>
+                <option value="util_asc">Utilisation croissante</option>
+                <option value="remaining_asc">Jours restants (asc)</option>
+                <option value="amount_desc">Montant (desc)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Résumé -->
+    <div id="budgetSummary" class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <!-- Skeletons -->
+        <div class="bg-white rounded-lg shadow p-6 animate-pulse">
+            <div class="h-4 bg-gray-200 rounded w-1/2 mb-3"></div>
+            <div class="h-8 bg-gray-200 rounded w-1/3"></div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-6 animate-pulse">
+            <div class="h-4 bg-gray-200 rounded w-1/2 mb-3"></div>
+            <div class="h-8 bg-gray-200 rounded w-1/3"></div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-6 animate-pulse">
+            <div class="h-4 bg-gray-200 rounded w-1/2 mb-3"></div>
+            <div class="h-8 bg-gray-200 rounded w-1/3"></div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-6 animate-pulse">
+            <div class="h-4 bg-gray-200 rounded w-1/2 mb-3"></div>
+            <div class="h-8 bg-gray-200 rounded w-1/3"></div>
+        </div>
+    </div>
+
+    <!-- Liste des budgets -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="p-6 border-b">
+            <h2 class="text-xl font-semibold">Budgets</h2>
+        </div>
+        <div id="budgetsList" class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Skeletons -->
+            <div class="bg-white rounded-lg border p-6 animate-pulse">
+                <div class="h-5 bg-gray-200 rounded w-1/3 mb-3"></div>
+                <div class="h-3 bg-gray-200 rounded w-full mb-2"></div>
+                <div class="h-3 bg-gray-200 rounded w-2/3"></div>
+            </div>
+            <div class="bg-white rounded-lg border p-6 animate-pulse">
+                <div class="h-5 bg-gray-200 rounded w-1/3 mb-3"></div>
+                <div class="h-3 bg-gray-200 rounded w-full mb-2"></div>
+                <div class="h-3 bg-gray-200 rounded w-2/3"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const fmt = (v) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(Number(v) || 0);
+
+/* State */
+const state = {
+    mode: 'active', // active | month | quarter | year | custom
+    start: '',
+    end: '',
+    categoryId: '',
+    sort: 'util_desc',
+    budgets: [],
+    summary: null
+};
+
+let abortCtl;
+
+/* Elements */
+const rangeSel = document.getElementById('budgetRangeSelect');
+const startEl = document.getElementById('startDate');
+const endEl = document.getElementById('endDate');
+const catSel = document.getElementById('categorySelect');
+const sortSel = document.getElementById('sortSelect');
+const listEl = document.getElementById('budgetsList');
+const sumEl = document.getElementById('budgetSummary');
+const refreshBtn = document.getElementById('refreshBudgets');
+const exportBtn = document.getElementById('exportBudgetsCsv');
+
+/* Init */
+document.addEventListener('DOMContentLoaded', () => {
+    hydrateFromURL();
+    attachEvents();
+    loadCategories();
+    loadBudgets();
+});
+
+function attachEvents(){
+    rangeSel.addEventListener('change', onRangeChange);
+    startEl.addEventListener('change', onCustomDateChange);
+    endEl.addEventListener('change', onCustomDateChange);
+    catSel.addEventListener('change', () => { state.categoryId = catSel.value; syncURL(); loadBudgets(); });
+    sortSel.addEventListener('change', () => { state.sort = sortSel.value; renderBudgets(); });
+    refreshBtn.addEventListener('click', () => loadBudgets());
+    exportBtn.addEventListener('click', exportCSV);
+}
+
+function onRangeChange(){
+    state.mode = rangeSel.value;
+    const custom = state.mode === 'custom';
+    startEl.disabled = !custom;
+    endEl.disabled = !custom;
+    if (!custom) {
+        const {start, end} = computeRangeDates(state.mode);
+        state.start = start;
+        state.end = end;
+        startEl.value = start || '';
+        endEl.value = end || '';
+    }
+    syncURL();
+    loadBudgets();
+}
+
+function onCustomDateChange(){
+    state.start = startEl.value || '';
+    state.end = endEl.value || '';
+    syncURL();
+    loadBudgets();
+}
+
+function computeRangeDates(mode){
+    const now = new Date();
+    const pad = (n)=> String(n).padStart(2, '0');
+    const y = now.getFullYear();
+    const m = now.getMonth() + 1;
+    if (mode === 'month') {
+        const start = `${y}-${pad(m)}-01`;
+        const end = new Date(y, m, 0);
+        return { start, end: `${y}-${pad(m)}-${pad(end.getDate())}` };
+    }
+    if (mode === 'quarter') {
+        const q = Math.floor((m - 1) / 3);
+        const sm = q * 3 + 1;
+        const em = sm + 2;
+        const end = new Date(y, em, 0);
+        return { start: `${y}-${pad(sm)}-01`, end: `${y}-${pad(em)}-${pad(end.getDate())}` };
+    }
+    if (mode === 'year') {
+        return { start: `${y}-01-01`, end: `${y}-12-31` };
+    }
+    if (mode === 'active') {
+        return { start: '', end: '' };
+    }
+    return { start: state.start || '', end: state.end || '' };
+}
+
+function hydrateFromURL(){
+    const sp = new URLSearchParams(location.search);
+    state.mode = sp.get('mode') || 'active';
+    state.start = sp.get('start') || '';
+    state.end = sp.get('end') || '';
+    state.categoryId = sp.get('category_id') || '';
+    state.sort = sp.get('sort') || 'util_desc';
+
+    rangeSel.value = state.mode;
+    const custom = state.mode === 'custom';
+    startEl.disabled = !custom; endEl.disabled = !custom;
+    startEl.value = state.start; endEl.value = state.end;
+    sortSel.value = state.sort;
+}
+
+function syncURL(){
+    const sp = new URLSearchParams();
+    if (state.mode && state.mode !== 'active') sp.set('mode', state.mode);
+    if (state.start) sp.set('start', state.start);
+    if (state.end) sp.set('end', state.end);
+    if (state.categoryId) sp.set('category_id', state.categoryId);
+    if (state.sort && state.sort !== 'util_desc') sp.set('sort', state.sort);
+    history.replaceState(null, '', `${location.pathname}?${sp.toString()}`);
+}
+
+async function loadCategories(){
+    try {
+        const res = await fetch('/api/categories');
+        const json = await res.json();
+        if (json.success && Array.isArray(json.data)) {
+            catSel.innerHTML = '<option value="">Toutes</option>' + json.data.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+            if (state.categoryId) catSel.value = state.categoryId;
+        }
+    } catch(e) { console.warn('categories', e); }
+}
+
+async function loadBudgets(){
+    // cancel previous fetch
+    if (abortCtl) abortCtl.abort();
+    abortCtl = new AbortController();
+
+    // skeletons
+    renderSkeletons();
+
+    try {
+        let budgets = [];
+        let summary = null;
+
+        if (state.mode === 'active') {
+            const res = await fetch('/api/budgets/active', { signal: abortCtl.signal });
+            const json = await res.json();
+            if (!json.success) throw new Error(json.message || 'Erreur');
+            budgets = json.data || [];
+            summary = json.summary || null;
+        } else {
+            const params = new URLSearchParams({ include_progress: 'true' });
+            if (state.start) params.set('start_date', state.start);
+            if (state.end) params.set('end_date', state.end);
+            if (state.categoryId) params.set('category_id', state.categoryId);
+            const res = await fetch(`/api/budgets?${params.toString()}`, { signal: abortCtl.signal });
+            const json = await res.json();
+            if (!json.success) throw new Error(json.message || 'Erreur');
+            budgets = json.data || [];
+            summary = calculateSummary(budgets);
+        }
+
+        state.budgets = budgets;
+        state.summary = summary;
+        renderSummary(summary);
+        renderBudgets();
+    } catch (e) {
+        if (e.name === 'AbortError') return;
+        console.error('loadBudgets', e);
+        sumEl.innerHTML = `<div class="md:col-span-4 bg-red-50 text-red-700 p-4 rounded">Impossible de charger les budgets.</div>`;
+        listEl.innerHTML = `<div class="col-span-full bg-red-50 text-red-700 p-4 rounded">Erreur de chargement.</div>`;
+    }
+}
+
+function calculateSummary(budgets = []){
+    const total_budgets = budgets.length;
+    let total_budgeted = 0, total_spent = 0, over = 0, warn = 0;
+    budgets.forEach(b=>{
+        total_budgeted += Number(b.amount_limit) || 0;
+        const perc = Math.round(b.progress?.percentage || 0);
+        total_spent += Number(b.progress?.spent || 0);
+        if (perc > 100) over++;
+        else if (perc > 80) warn++;
+    });
+    return { total_budgets, total_budgeted, total_spent, budgets_over_limit: over, budgets_at_warning: warn };
+}
+
+function renderSummary(s){
+    if (!s) return;
+    sumEl.innerHTML = `
+        <div class="bg-white rounded-lg shadow p-6">
+            <h3 class="text-sm font-medium text-gray-500">Total Budgets</h3>
+            <p class="text-2xl font-bold text-gray-900">${s.total_budgets || 0}</p>
+        </div>
+        <div class="bg-white rounded-lg shadow p-6">
+            <h3 class="text-sm font-medium text-gray-500">Total Budgeté</h3>
+            <p class="text-2xl font-bold text-blue-600">${fmt(s.total_budgeted || 0)}</p>
+        </div>
+        <div class="bg-white rounded-lg shadow p-6">
+            <h3 class="text-sm font-medium text-gray-500">Total Dépensé</h3>
+            <p class="text-2xl font-bold text-orange-600">${fmt(s.total_spent || 0)}</p>
+        </div>
+        <div class="bg-white rounded-lg shadow p-6">
+            <h3 class="text-sm font-medium text-gray-500">Au‑delà du budget</h3>
+            <p class="text-2xl font-bold text-red-600">${s.budgets_over_limit || 0}</p>
+        </div>
+    `;
+}
+
+function renderSkeletons(){
+    sumEl.innerHTML = `
+        <div class="bg-white rounded-lg shadow p-6 animate-pulse"><div class="h-4 bg-gray-200 rounded w-1/2 mb-3"></div><div class="h-8 bg-gray-200 rounded w-1/3"></div></div>
+        <div class="bg-white rounded-lg shadow p-6 animate-pulse"><div class="h-4 bg-gray-200 rounded w-1/2 mb-3"></div><div class="h-8 bg-gray-200 rounded w-1/3"></div></div>
+        <div class="bg-white rounded-lg shadow p-6 animate-pulse"><div class="h-4 bg-gray-200 rounded w-1/2 mb-3"></div><div class="h-8 bg-gray-200 rounded w-1/3"></div></div>
+        <div class="bg-white rounded-lg shadow p-6 animate-pulse"><div class="h-4 bg-gray-200 rounded w-1/2 mb-3"></div><div class="h-8 bg-gray-200 rounded w-1/3"></div></div>
+    `;
+    listEl.innerHTML = Array.from({length: 4}).map(()=>`
+        <div class="bg-white rounded-lg border p-6 animate-pulse">
+            <div class="h-5 bg-gray-200 rounded w-1/3 mb-3"></div>
+            <div class="h-3 bg-gray-200 rounded w-full mb-2"></div>
+            <div class="h-3 bg-gray-200 rounded w-2/3"></div>
+        </div>
+    `).join('');
+}
+
+function renderBudgets(){
+    if (!state.budgets.length) {
+        listEl.innerHTML = '<div class="col-span-full text-center text-gray-500 py-10">Aucun budget trouvé.</div>';
+        return;
+    }
+
+    const items = [...state.budgets];
+    items.sort((a,b)=>{
+        const pa = Math.round(a.progress?.percentage || 0);
+        const pb = Math.round(b.progress?.percentage || 0);
+        const da = a.progress?.days_remaining ?? a.days_remaining ?? 0;
+        const db = b.progress?.days_remaining ?? b.days_remaining ?? 0;
+        if (state.sort === 'util_desc') return pb - pa;
+        if (state.sort === 'util_asc') return pa - pb;
+        if (state.sort === 'remaining_asc') return da - db;
+        if (state.sort === 'amount_desc') return (b.amount_limit||0) - (a.amount_limit||0);
+        return 0;
+    });
+
+    listEl.innerHTML = items.map(b => {
+        const cat = b.category || {};
+        const perc = Math.round(b.progress?.percentage || 0);
+        const spent = Number(b.progress?.spent || 0);
+        const rem = (Number(b.amount_limit||0) - spent);
+        const days = b.progress?.days_remaining ?? b.days_remaining ?? 0;
+        const color = getProgressColor(perc);
+        const badge = perc>100 ? `<span class="ml-2 text-xs text-white bg-red-600 px-2 py-0.5 rounded">Dépassement</span>`
+                   : perc>80 ? `<span class="ml-2 text-xs text-yellow-800 bg-yellow-200 px-2 py-0.5 rounded">A&nbsp;risque</span>` : '';
+
+        return `
+        <div class="bg-white rounded-lg border p-5">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center border" style="background:${cat.color || '#f8fafc'}">
+                        <span>${cat.icon || '🏷️'}</span>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold">${escapeHtml(cat.name || 'Catégorie')}</h3>
+                        <p class="text-xs text-gray-500">${escapeHtml(b.period_start || '')} — ${escapeHtml(b.period_end || '')} ${badge}</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="text-xl font-bold">${fmt(b.amount_limit || 0)}</div>
+                    <div class="text-xs text-gray-500">Plafond</div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="flex justify-between text-sm mb-1">
+                    <span>Dépensé: <strong>${fmt(spent)}</strong></span>
+                    <span>${perc}%</span>
+                </div>
+                <div class="w-full bg-gray-100 rounded-full h-2">
+                    <div class="h-2 rounded-full ${color}" style="width:${Math.min(perc, 100)}%"></div>
+                </div>
+            </div>
+
+            <div class="flex justify-between text-sm text-gray-600">
+                <span>Restant: ${fmt(Math.max(rem, 0))}</span>
+                <span>Jours restants: ${days}</span>
+            </div>
+
+            <div class="flex justify-end gap-3 mt-4">
+                <button class="text-blue-600 hover:text-blue-800" onclick="editBudget(${b.id})">Modifier</button>
+                <button class="text-red-600 hover:text-red-800" onclick="deleteBudget(${b.id})">Supprimer</button>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function getProgressColor(percentage) {
+    if (percentage >= 100) return 'bg-red-500';
+    if (percentage >= 80) return 'bg-yellow-500';
+    return 'bg-green-500';
+}
+
+function escapeHtml(s=''){ return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+/* Export CSV */
+function exportCSV(){
+    const rows = state.budgets.map(b => ({
+        id: b.id,
+        category: b.category?.name || '',
+        period_start: b.period_start || '',
+        period_end: b.period_end || '',
+        amount_limit: Number(b.amount_limit || 0),
+        spent: Number(b.progress?.spent || 0),
+        remaining: Math.max(Number(b.amount_limit || 0) - Number(b.progress?.spent || 0), 0),
+        percentage: Math.round(b.progress?.percentage || 0),
+        days_remaining: b.progress?.days_remaining ?? b.days_remaining ?? 0
+    }));
+    const header = ['id','category','period_start','period_end','amount_limit','spent','remaining','percentage','days_remaining'];
+    const csv = [header.join(','), ...rows.map(r => header.map(h => `"${String(r[h]).replace(/"/g,'""')}"`).join(','))].join('\r\n');
+    const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `budgets_${new Date().toISOString().slice(0,10)}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+
+/* Actions */
+function editBudget(id) {
+    // TODO: ouvrir un formulaire d’édition ou naviguer vers une page de détail.
+    // window.location = `/dashboard/budgets/${id}`;
+    console.log('Edit budget', id);
+}
+
+async function deleteBudget(id) {
+    if (!confirm('Supprimer ce budget ?')) return;
+    try {
+        const res = await fetch(`/api/budgets/${id}`, { method: 'DELETE' });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.message || 'Erreur suppression');
+        loadBudgets();
+    } catch (e) {
+        alert('Erreur lors de la suppression.');
+        console.error(e);
+    }
+}
+</script>

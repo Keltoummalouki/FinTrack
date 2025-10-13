@@ -1,96 +1,72 @@
-export const requireAuth = (req, res, next) => {
-    if (!req.session?.isAuthenticated) {
-        // Si c'est une requête API, renvoyer JSON
-        if (req.path.startsWith('/api/')) {
-            return res.status(401).json({
-                error: 'Authentication required',
-                message: 'Vous devez être connecté pour accéder à cette ressource'
-            });
-        }
-        
-        // Si c'est une page web, rediriger vers login
-        return res.redirect('/login?redirect=' + encodeURIComponent(req.originalUrl));
+import User from '../models/User.js';
+
+/**
+ * Middleware d'authentification
+ * Vérifie si l'utilisateur est connecté et récupère ses informations
+ */
+export const requireAuth = async (req, res, next) => {
+  try {
+    const isApi = req.originalUrl.startsWith('/api');
+    if (!req.session?.userId) {
+      return isApi
+        ? res.status(401).json({ success: false, message: 'Authentication required' })
+        : res.redirect('/login');
     }
-    
-    next();
-};
 
-// Middleware pour les utilisateurs non connectés seulement
-export const requireGuest = (req, res, next) => {
-    if (req.session?.isAuthenticated) {
-        // Si c'est une requête API
-        if (req.path.startsWith('/api/')) {
-            return res.status(403).json({
-                error: 'Already authenticated',
-                message: 'Vous êtes déjà connecté'
-            });
-        }
-        
-        // Rediriger vers l'accueil
-        return res.redirect('/');
+    const user = await User.findByPk(req.session.userId);
+    if (!user) {
+      req.session.destroy(() => {});
+      return isApi
+        ? res.status(401).json({ success: false, message: 'Invalid session' })
+        : res.redirect('/login');
     }
-    
+
+    // Attache l’instance complète (controllers utilisent req.user.id)
+    req.user = user;
     next();
+  } catch (error) {
+    console.error('Auth middleware error:', error);
+    const isApi = req.originalUrl.startsWith('/api');
+    return isApi
+      ? res.status(500).json({ success: false, message: 'Authentication error' })
+      : res.status(500).render('pages/error', { title: 'Error - FinTrack', message: 'Authentication error', user: null, activePage: 'error' });
+  }
 };
 
-// Middleware pour obtenir l'utilisateur actuel
-export const getCurrentUser = async (req, res, next) => {
-    if (req.session?.userId) {
-        try {
-            const User = (await import('../models/User.js')).default;
-            const user = await User.findByPk(req.session.userId);
-            
-            if (user) {
-                req.user = user;
-                res.locals.currentUser = user.getPublicInfo();
-            } else {
-                // Utilisateur supprimé, nettoyer la session
-                req.session.destroy();
-                res.locals.currentUser = null;
-            }
-        } catch (error) {
-            console.error('Erreur récupération utilisateur:', error);
-            res.locals.currentUser = null;
-        }
+/**
+ * Middleware pour pages publiques avec utilisateur optionnel
+ */
+export const optionalAuth = async (req, _res, next) => {
+  try {
+    if (req.session?.userId && !req.user) {
+      const user = await User.findByPk(req.session.userId);
+      if (user) req.user = user;
     }
-    
+  } catch (e) {
+    console.error('Optional auth middleware error:', e);
+  } finally {
     next();
+  }
 };
 
-// Middleware pour vérifier les rôles (pour plus tard)
-export const requireRole = (roles = []) => {
-    return (req, res, next) => {
-        if (!req.session?.isAuthenticated) {
-            return res.status(401).json({
-                error: 'Authentication required'
-            });
-        }
-        
-        // Si pas de rôles spécifiés, juste vérifier l'authentification
-        if (roles.length === 0) {
-            return next();
-        }
-        
-        // Vérifier le rôle de l'utilisateur (à implémenter plus tard)
-        const userRole = req.user?.role || 'user';
-        
-        if (!roles.includes(userRole)) {
-            return res.status(403).json({
-                error: 'Insufficient permissions',
-                message: 'Vous n\'avez pas les permissions nécessaires'
-            });
-        }
-        
-        next();
-    };
+/**
+ * Rediriger si déjà connecté
+ */
+export const redirectIfAuth = (req, res, next) => {
+  if (req.session?.userId) return res.redirect('/dashboard');
+  next();
 };
 
-// Export par défaut pour la compatibilité
-const authMiddleware = {
-    requireAuth,
-    requireGuest,
-    getCurrentUser,
-    requireRole
-};
-
-export default authMiddleware;
+// Utilitaire optionnel si vous voulez attacher l’utilisateur sans forcer l’auth
+export async function attachUser(req, _res, next) {
+  try {
+    if (req.session?.userId && !req.user) {
+      const user = await User.findByPk(req.session.userId);
+      if (user) req.user = user;
+    }
+  } catch (e) {
+    console.error('attachUser error:', e);
+  } finally {
+    next();
+  }
+}

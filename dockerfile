@@ -1,6 +1,6 @@
 FROM node:20-alpine
 
-# ✅ Installer des outils pour bcrypt et compilation native
+# Installer des outils pour bcrypt et compilation native
 RUN apk add --no-cache \
     python3 \
     make \
@@ -9,27 +9,23 @@ RUN apk add --no-cache \
 
 WORKDIR /usr/src/app
 
-# Copier les fichiers package
+# Copier les fichiers package en premier pour cache Docker
 COPY package*.json ./ 
 
-# ✅ CORRIGER : Installer TOUTES les dépendances (pas seulement production)
+# Installer toutes les dépendances (y compris devDependencies pour nodemon)
 RUN npm install
-# OU pour le développement spécifiquement :
-# RUN npm ci
 
-COPY . .
-
-# ✅ Créer un utilisateur non-root pour la sécurité
+# Créer un utilisateur non-root pour la sécurité
 RUN addgroup -g 1001 -S nodejs && \
     adduser -S nodejs -u 1001
 
-# ✅ Changer la propriété des fichiers
+# Donner les permissions au dossier
 RUN chown -R nodejs:nodejs /usr/src/app
 
-# ✅ Passer à l'utilisateur non-root
+# Passer à l'utilisateur non-root
 USER nodejs
 
 EXPOSE 3000
 
-# ✅ CORRIGER : Commande pour développement
+# Commande par défaut pour le développement avec nodemon
 CMD ["npm", "run", "dev"]

@@ -1,0 +1,356 @@
+<div class="container mx-auto px-4 py-8">
+  <!-- Header -->
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-800">Catégories</h1>
+      <p class="text-gray-500 text-sm">Gérez vos catégories de revenus et dépenses.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="relative">
+        <input id="catSearch" type="search" placeholder="Rechercher..." class="pl-9 pr-3 py-2 rounded-lg border border-gray-200 shadow-sm focus:ring-2 focus:ring-blue-200 focus:outline-none w-56" />
+        <span class="absolute left-3 top-2.5 text-gray-400">🔎</span>
+      </div>
+      <select id="pageSize" class="py-2 px-2 rounded-lg border border-gray-200 shadow-sm">
+        <option value="6">6/page</option>
+        <option value="12" selected>12/page</option>
+        <option value="24">24/page</option>
+      </select>
+      <button id="addCategoryBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg">Nouvelle catégorie</button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="flex flex-wrap items-center gap-2 mb-6">
+    <button data-type="" class="chip active">Toutes</button>
+    <button data-type="income" class="chip">Revenus</button>
+    <button data-type="expense" class="chip">Dépenses</button>
+  </div>
+
+  <!-- Grid -->
+  <div id="categoriesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <!-- Skeletons -->
+    <div class="bg-white rounded-lg shadow p-6 animate-pulse">
+      <div class="h-6 bg-gray-200 rounded w-1/3 mb-3"></div>
+      <div class="h-4 bg-gray-200 rounded w-2/3 mb-2"></div>
+      <div class="h-4 bg-gray-200 rounded w-1/2"></div>
+    </div>
+    <div class="bg-white rounded-lg shadow p-6 animate-pulse">
+      <div class="h-6 bg-gray-200 rounded w-1/3 mb-3"></div>
+      <div class="h-4 bg-gray-200 rounded w-2/3 mb-2"></div>
+      <div class="h-4 bg-gray-200 rounded w-1/2"></div>
+    </div>
+    <div class="bg-white rounded-lg shadow p-6 animate-pulse">
+      <div class="h-6 bg-gray-200 rounded w-1/3 mb-3"></div>
+      <div class="h-4 bg-gray-200 rounded w-2/3 mb-2"></div>
+      <div class="h-4 bg-gray-200 rounded w-1/2"></div>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <nav id="pagination" class="flex items-center justify-center gap-2 mt-8"></nav>
+
+  <!-- Toast -->
+  <div id="catToast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm px-4 py-2 rounded-lg shadow"></div>
+</div>
+
+<!-- Modal Add/Edit -->
+<div id="categoryModal" class="fixed inset-0 hidden items-center justify-center z-50">
+  <div class="absolute inset-0 bg-black/40" data-close="true"></div>
+  <form id="categoryForm" class="bg-white rounded-lg p-6 shadow z-10 w-full max-w-md">
+    <h2 id="modalTitle" class="text-xl font-semibold mb-4">Nouvelle catégorie</h2>
+    <input type="hidden" id="catId" />
+    <div class="space-y-3">
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Nom</label>
+        <input id="catName" required minlength="2" maxlength="100" class="w-full p-2 rounded border focus:ring-2 focus:ring-blue-200" />
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Type</label>
+        <select id="catType" class="w-full p-2 rounded border">
+          <option value="income">Revenus</option>
+          <option value="expense">Dépenses</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Description</label>
+        <textarea id="catDesc" rows="3" maxlength="255" class="w-full p-2 rounded border"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" class="px-3 py-2 rounded bg-gray-100" data-close="true">Annuler</button>
+        <button type="submit" class="px-3 py-2 rounded bg-blue-600 text-white">Enregistrer</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+/* State */
+const state = { type: '', page: 1, limit: 12, q: '' };
+let isLoading = false;
+
+/* Elements */
+const grid = document.getElementById('categoriesGrid');
+const pagination = document.getElementById('pagination');
+const chips = Array.from(document.querySelectorAll('.chip'));
+const pageSize = document.getElementById('pageSize');
+const search = document.getElementById('catSearch');
+const toast = document.getElementById('catToast');
+const modal = document.getElementById('categoryModal');
+const form = document.getElementById('categoryForm');
+
+/* Modal fields */
+const fId = document.getElementById('catId');
+const fName = document.getElementById('catName');
+const fType = document.getElementById('catType');
+const fColor = document.getElementById('catColor');
+const fIcon = document.getElementById('catIcon');
+const fDesc = document.getElementById('catDesc');
+const modalTitle = document.getElementById('modalTitle');
+
+/* Init */
+document.addEventListener('DOMContentLoaded', () => {
+  // restore from URL
+  const sp = new URLSearchParams(location.search);
+  state.type = sp.get('type') || '';
+  state.page = parseInt(sp.get('page') || '1', 10);
+  state.limit = parseInt(sp.get('limit') || '12', 10);
+  state.q = sp.get('q') || '';
+
+  pageSize.value = String(state.limit);
+  search.value = state.q;
+  chips.forEach(c => c.classList.toggle('active', c.dataset.type === state.type));
+
+  loadCategories();
+
+  // Events
+  document.getElementById('addCategoryBtn').addEventListener('click', openCreate);
+  chips.forEach(c => c.addEventListener('click', () => setType(c.dataset.type || '')));
+  pageSize.addEventListener('change', () => { state.limit = parseInt(pageSize.value,10); state.page = 1; syncURL(); loadCategories(); });
+  search.addEventListener('input', debounce(() => { state.q = search.value.trim().toLowerCase(); state.page = 1; syncURL(); loadCategories(); }, 300));
+
+  // Keyboard
+  document.addEventListener('keydown', (e) => {
+    const activeTag = document.activeElement?.tagName;
+    const typing = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
+    if (e.key === '/' && !typing) { e.preventDefault(); search.focus(); }
+    if (e.key === 'n' && !typing) { e.preventDefault(); openCreate(); }
+  });
+
+  // Modal close handling
+  modal.addEventListener('click', (e) => { if (e.target.dataset.close === 'true') closeModal(); });
+});
+
+/* Helpers */
+function syncURL() {
+  const sp = new URLSearchParams();
+  if (state.type) sp.set('type', state.type);
+  if (state.page !== 1) sp.set('page', String(state.page));
+  if (state.limit !== 12) sp.set('limit', String(state.limit));
+  if (state.q) sp.set('q', state.q);
+  history.replaceState(null, '', `${location.pathname}?${sp.toString()}`);
+}
+function toastMsg(msg, type='info') {
+  toast.textContent = msg;
+  toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 text-sm px-4 py-2 rounded-lg shadow ${type==='error'?'bg-red-600':'bg-slate-900'} text-white`;
+  toast.classList.remove('hidden');
+  setTimeout(() => toast.classList.add('hidden'), 3000);
+}
+function debounce(fn, t){ let h; return (...a)=>{ clearTimeout(h); h=setTimeout(()=>fn(...a), t); }; }
+
+/* Filters */
+function setType(type) {
+  state.type = type;
+  state.page = 1;
+  chips.forEach(c => c.classList.toggle('active', c.dataset.type === type));
+  syncURL();
+  loadCategories();
+}
+
+/* Fetch list (with client-side search filter) */
+async function loadCategories() {
+  if (isLoading) return;
+  isLoading = true;
+  renderSkeletons();
+
+  try {
+    const params = new URLSearchParams({ page: String(state.page), limit: String(state.limit) });
+    if (state.type) params.set('type', state.type);
+
+    const res = await fetch(`/api/categories?${params.toString()}`);
+    const json = await res.json();
+
+    if (!json.success) throw new Error(json.message || 'Erreur chargement');
+    let items = json.data || [];
+
+    // client-side search by name/description/icon
+    if (state.q) {
+      const q = state.q;
+      items = items.filter(c =>
+        (c.name || '').toLowerCase().includes(q) ||
+        (c.description || '').toLowerCase().includes(q) ||
+        (c.icon || '').toLowerCase().includes(q)
+      );
+    }
+
+    renderGrid(items);
+    renderPagination(json.pagination || { currentPage: state.page, totalPages: items.length ? state.page : 1 });
+
+  } catch (err) {
+    console.error(err);
+    grid.innerHTML = `<div class="col-span-full bg-red-50 text-red-700 p-4 rounded">Impossible de charger les catégories.</div>`;
+  } finally {
+    isLoading = false;
+  }
+}
+
+/* Render */
+function renderSkeletons() {
+  grid.innerHTML = Array.from({length: 6}).map(()=>`
+    <div class="bg-white rounded-lg shadow p-6 animate-pulse">
+      <div class="h-6 bg-gray-200 rounded w-1/3 mb-3"></div>
+      <div class="h-4 bg-gray-200 rounded w-2/3 mb-2"></div>
+      <div class="h-4 bg-gray-200 rounded w-1/2"></div>
+    </div>
+  `).join('');
+}
+
+function renderGrid(categories) {
+  if (!categories.length) {
+    grid.innerHTML = `<div class="col-span-full text-center text-gray-500 py-10">Aucune catégorie trouvée.</div>`;
+    return;
+  }
+
+  grid.innerHTML = categories.map(category => `
+    <div class="bg-white rounded-lg shadow p-6">
+      <div class="flex items-start justify-between mb-4">
+        <div class="flex items-center">
+          ${category.icon ? `<span class="text-2xl mr-3">${category.icon}</span>` : `<span class="text-2xl mr-3">🏷️</span>`}
+          <div>
+            <h3 class="font-semibold">${escapeHtml(category.name)}</h3>
+            <span class="inline-block px-2 py-1 text-xs rounded ${category.type === 'income' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+              ${category.type}
+            </span>
+          </div>
+        </div>
+        ${category.color ? `<div class="w-4 h-4 rounded-full border" style="background-color:${category.color}"></div>` : ''}
+      </div>
+
+      ${category.description ? `<p class="text-gray-600 text-sm mb-4">${escapeHtml(category.description)}</p>` : ''}
+
+      <div class="flex justify-end gap-3">
+        <button class="text-blue-600 hover:text-blue-800" onclick="openEdit(${category.id})">Modifier</button>
+        <button class="text-red-600 hover:text-red-800" onclick="deleteCategory(${category.id})">Supprimer</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderPagination(p) {
+  const current = p.currentPage || 1;
+  const total = p.totalPages || 1;
+  const prevDisabled = current <= 1;
+  const nextDisabled = current >= total;
+
+  const pages = [];
+  const start = Math.max(1, current - 2);
+  const end = Math.min(total, current + 2);
+  for (let i = start; i <= end; i++) pages.push(i);
+
+  pagination.innerHTML = `
+    <button class="px-3 py-1 rounded border ${prevDisabled?'opacity-50 cursor-not-allowed':''}" ${prevDisabled?'disabled':''} onclick="goPage(${current-1})">Préc.</button>
+    ${start > 1 ? `<button class="px-3 py-1 rounded border" onclick="goPage(1)">1</button><span class="px-2">…</span>` : ''}
+    ${pages.map(n => `
+      <button class="px-3 py-1 rounded border ${n===current?'bg-blue-600 text-white border-blue-600':''}" onclick="goPage(${n})">${n}</button>
+    `).join('')}
+    ${end < total ? `<span class="px-2">…</span><button class="px-3 py-1 rounded border" onclick="goPage(${total})">${total}</button>` : ''}
+    <button class="px-3 py-1 rounded border ${nextDisabled?'opacity-50 cursor-not-allowed':''} " ${nextDisabled?'disabled':''} onclick="goPage(${current+1})">Suiv.</button>
+  `;
+}
+function goPage(n){ if (n<1) return; state.page = n; syncURL(); loadCategories(); }
+
+/* Create/Edit */
+function openCreate() {
+  fId.value = '';
+  modalTitle.textContent = 'Nouvelle catégorie';
+  form.reset();
+  openModal();
+}
+async function openEdit(id) {
+  try {
+    const res = await fetch(`/api/categories/${id}`);
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message || 'Erreur');
+    const c = json.data;
+    fId.value = c.id;
+    fName.value = c.name || '';
+    fType.value = c.type || 'expense';
+    fColor.value = c.color || '#3b82f6';
+    fIcon.value = c.icon || '';
+    fDesc.value = c.description || '';
+    modalTitle.textContent = 'Modifier la catégorie';
+    openModal();
+  } catch (e) {
+    console.error(e);
+    toastMsg('Impossible de charger la catégorie', 'error');
+  }
+}
+
+/* Submit */
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const payload = {
+    name: fName.value.trim(),
+    type: fType.value,
+    description: fDesc.value.trim() || undefined,
+    color: fColor.value || undefined,
+    icon: fIcon.value || undefined
+  };
+  if (!payload.name || payload.name.length < 2) { toastMsg('Nom invalide', 'error'); return; }
+
+  try {
+    const isEdit = !!fId.value;
+    const res = await fetch(isEdit ? `/api/categories/${fId.value}` : '/api/categories', {
+      method: isEdit ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message || 'Erreur enregistrement');
+    closeModal();
+    toastMsg(isEdit ? 'Catégorie mise à jour' : 'Catégorie créée');
+    loadCategories();
+  } catch (err) {
+    console.error(err);
+    toastMsg(err.message || 'Erreur serveur', 'error');
+  }
+});
+
+/* Delete */
+async function deleteCategory(id) {
+  if (!confirm('Supprimer cette catégorie ?')) return;
+  try {
+    const res = await fetch(`/api/categories/${id}`, { method: 'DELETE' });
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message || 'Erreur suppression');
+    toastMsg('Catégorie supprimée');
+    loadCategories();
+  } catch (err) {
+    console.error(err);
+    toastMsg(err.message || 'Erreur serveur', 'error');
+  }
+}
+
+/* Modal open/close */
+function openModal(){ modal.classList.remove('hidden'); modal.classList.add('flex'); setTimeout(()=>fName.focus(), 0); }
+function closeModal(){ modal.classList.add('hidden'); modal.classList.remove('flex'); }
+document.addEventListener('click', (e)=>{ if (e.target.dataset.close === 'true') closeModal(); });
+document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal(); });
+
+/* Utils */
+function escapeHtml(s=''){ return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+</script>
+
+<style>
+.chip { padding: 6px 10px; border-radius: 9999px; border: 1px solid #e5e7eb; background: #fff; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.chip.active { background: #e0f2fe; border-color: #bae6fd; color: #075985; }
+</style>

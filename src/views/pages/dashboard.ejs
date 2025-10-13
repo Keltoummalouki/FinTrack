@@ -1,45 +1,606 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dashboard — FinTrack</title>
 
-<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-    <!-- Carte Solde Actuel -->
-    <div class="bg-white p-6 rounded-xl shadow-sm border">
-        <div class="flex items-center justify-between">
-            <h3 class="text-lg font-semibold text-gray-700">Solde actuel</h3>
-            <i class="fas fa-wallet text-purple-500 text-xl"></i>
+    <!-- Tailwind (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome (icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <style>
+        :root { --bg: #f8fafc; --card: #ffffff; --muted: #6b7280; --accent: #0ea5e9; }
+        [data-theme="dark"] { --bg: #0f172a; --card: #0b1220; --muted: #9ca3af; --accent: #60a5fa; color-scheme: dark; }
+        body { background-color: var(--bg); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+        .container { max-width: 1200px; }
+        .card { background: var(--card); }
+        .focus-ring:focus { outline: 3px solid rgba(14,165,233,0.18); outline-offset: 2px; }
+        .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+        @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+    </style>
+</head>
+<body id="bodyRoot">
+<header class="sticky top-0 z-30 bg-transparent backdrop-blur-sm py-3">
+    <div class="container mx-auto px-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <button id="sidebarToggle" class="p-2 rounded-md focus-ring" aria-label="Toggle menu">
+                <i class="fas fa-bars text-xl" aria-hidden="true"></i>
+            </button>
+            <div>
+                <h1 class="text-xl font-semibold">FinTrack</h1>
+                <p class="text-sm text-gray-500">Tableau de bord</p>
+            </div>
         </div>
-        <p class="text-3xl font-bold text-green-600 mt-2">2 450,00 €</p>
-        <p class="text-sm text-gray-500 mt-1">+150,00 € ce mois</p>
+
+        <div class="flex items-center gap-3">
+            <div class="hidden sm:flex items-center bg-white/80 rounded-xl p-2 shadow-sm card relative">
+                <i class="fas fa-search absolute left-3 text-gray-400 top-3"></i>
+                <input id="dashboardSearch" type="search" placeholder="Rechercher transaction, catégorie..." 
+                       class="pl-10 pr-3 py-2 rounded-lg border-none bg-transparent text-sm focus:outline-none focus:ring-0" aria-label="Rechercher transactions">
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="exportCsvBtn" class="text-sm px-3 py-2 rounded-lg bg-gray-50 hover:bg-gray-100 card focus-ring" title="Exporter transactions CSV">
+                    <i class="fas fa-file-csv mr-2"></i>Exporter
+                </button>
+
+                <button id="quickAddBtn" class="bg-emerald-600 text-white px-3 py-2 rounded-lg hover:bg-emerald-700 focus-ring" title="Nouvelle transaction (raccourci 'n')">
+                    <i class="fas fa-plus mr-2"></i>Ajouter
+                </button>
+
+                <button id="themeToggle" class="p-2 rounded-lg bg-gray-50 card focus-ring" title="Basculer thème" aria-pressed="false">
+                    <i id="themeIcon" class="fas fa-moon"></i>
+                </button>
+
+                <div class="ml-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm text-gray-600">Bonjour,</span>
+                        <span class="font-medium"><%= user.name %></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="container mx-auto px-4 py-8">
+    <!-- En-tête du dashboard -->
+    <div class="mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-1">Bonjour, <%= user.name %> ! 👋</h1>
+            <p class="text-gray-600">Voici un aperçu de votre situation financière aujourd'hui.</p>
+        </div>
+
+        <!-- Controls: search + timeframe -->
+        <div class="flex items-center gap-3">
+            <div class="relative">
+                <input id="dashboardSearch" type="search" placeholder="Rechercher transaction, catégorie..." 
+                       class="pl-10 pr-4 py-2 rounded-lg border border-gray-200 shadow-sm focus:ring-2 focus:ring-blue-200 focus:outline-none"
+                       aria-label="Rechercher transactions">
+                <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+            </div>
+
+            <div class="flex items-center bg-white rounded-lg border border-gray-200 shadow-sm">
+                <button class="px-3 py-2 text-sm font-medium time-filter active" data-range="month" title="Mois">Mois</button>
+                <button class="px-3 py-2 text-sm font-medium time-filter" data-range="quarter" title="Trimestre">Trimestre</button>
+                <button class="px-3 py-2 text-sm font-medium time-filter" data-range="year" title="Année">Année</button>
+            </div>
+        </div>
     </div>
 
-    <!-- Carte Revenus -->
-    <div class="bg-white p-6 rounded-xl shadow-sm border">
-        <div class="flex items-center justify-between">
-            <h3 class="text-lg font-semibold text-gray-700">Revenus</h3>
-            <i class="fas fa-arrow-down text-green-500 text-xl"></i>
+    <!-- Cartes de résumé -->
+    <div id="summaryCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Skeletons (chargement) -->
+        <div class="bg-white rounded-lg shadow p-6 animate-pulse">
+            <div class="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+            <div class="h-8 bg-gray-200 rounded w-1/2"></div>
         </div>
-        <p class="text-3xl font-bold text-green-600 mt-2">3 200,00 €</p>
-        <p class="text-sm text-gray-500 mt-1">Mois en cours</p>
+        <div class="bg-white rounded-lg shadow p-6 animate-pulse">
+            <div class="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+            <div class="h-8 bg-gray-200 rounded w-1/2"></div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-6 animate-pulse">
+            <div class="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+            <div class="h-8 bg-gray-200 rounded w-1/2"></div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-6 animate-pulse">
+            <div class="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+            <div class="h-8 bg-gray-200 rounded w-1/2"></div>
+        </div>
     </div>
 
-    <!-- Carte Dépenses -->
-    <div class="bg-white p-6 rounded-xl shadow-sm border">
-        <div class="flex items-center justify-between">
-            <h3 class="text-lg font-semibold text-gray-700">Dépenses</h3>
-            <i class="fas fa-arrow-up text-red-500 text-xl"></i>
-        </div>
-        <p class="text-3xl font-bold text-red-600 mt-2">750,00 €</p>
-        <p class="text-sm text-gray-500 mt-1">Mois en cours</p>
+    <!-- Actions rapides -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <a href="/dashboard/transactions" class="group bg-white border border-gray-100 hover:shadow-lg rounded-lg p-4 flex flex-col items-center justify-center transition">
+            <div class="text-2xl mb-2 p-3 rounded-full bg-blue-50 text-blue-600 group-hover:scale-105 transition">
+                💰
+            </div>
+            <div class="font-semibold text-sm">Nouvelle Transaction</div>
+        </a>
+
+        <a href="/dashboard/budgets" class="group bg-white border border-gray-100 hover:shadow-lg rounded-lg p-4 flex flex-col items-center justify-center transition">
+            <div class="text-2xl mb-2 p-3 rounded-full bg-green-50 text-green-600 group-hover:scale-105 transition">
+                📊
+            </div>
+            <div class="font-semibold text-sm">Gérer Budgets</div>
+        </a>
+
+        <a href="/dashboard/savings" class="group bg-white border border-gray-100 hover:shadow-lg rounded-lg p-4 flex flex-col items-center justify-center transition">
+            <div class="text-2xl mb-2 p-3 rounded-full bg-purple-50 text-purple-600 group-hover:scale-105 transition">
+                🎯
+            </div>
+            <div class="font-semibold text-sm">Objectifs d'Épargne</div>
+        </a>
+
+        <a href="/dashboard/categories" class="group bg-white border border-gray-100 hover:shadow-lg rounded-lg p-4 flex flex-col items-center justify-center transition">
+            <div class="text-2xl mb-2 p-3 rounded-full bg-orange-50 text-orange-600 group-hover:scale-105 transition">
+                🏷️
+            </div>
+            <div class="font-semibold text-sm">Catégories</div>
+        </a>
     </div>
+
+    <!-- Contenu principal du dashboard -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Transactions récentes -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-xl font-semibold text-gray-900">Transactions Récentes</h2>
+                <a href="/dashboard/transactions" class="text-blue-600 hover:text-blue-800 text-sm">Voir tout</a>
+            </div>
+            <div id="recentTransactions" class="p-6 space-y-3">
+                <!-- Chargement / placeholder -->
+                <div class="space-y-4">
+                    <div class="animate-pulse flex items-center gap-3">
+                        <div class="rounded-full bg-gray-200 h-10 w-10"></div>
+                        <div class="flex-1">
+                            <div class="h-4 bg-gray-200 rounded w-2/3 mb-2"></div>
+                            <div class="h-3 bg-gray-200 rounded w-1/3"></div>
+                        </div>
+                        <div class="h-4 bg-gray-200 rounded w-16"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Budgets actifs -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-xl font-semibold text-gray-900">Budgets Actifs</h2>
+                <a href="/dashboard/budgets" class="text-blue-600 hover:text-blue-800 text-sm">Voir tout</a>
+            </div>
+            <div id="activeBudgets" class="p-6 space-y-4">
+                <!-- Placeholder -->
+                <div class="animate-pulse">
+                    <div class="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+                    <div class="w-full bg-gray-200 rounded-full h-2"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Objectifs d'épargne -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-xl font-semibold text-gray-900">Objectifs d'Épargne</h2>
+                <a href="/dashboard/savings" class="text-blue-600 hover:text-blue-800 text-sm">Voir tout</a>
+            </div>
+            <div id="savingsGoals" class="p-6 space-y-4">
+                <!-- Placeholder -->
+                <div class="animate-pulse">
+                    <div class="h-4 bg-gray-200 rounded w-2/3 mb-2"></div>
+                    <div class="w-full bg-gray-200 rounded-full h-3"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graphique des dépenses -->
+        <div class="bg-white rounded-lg shadow lg:col-span-2">
+            <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-xl font-semibold text-gray-900">Dépenses par Catégorie</h2>
+                <div class="text-sm text-gray-500">Dernière mise à jour: <span id="chartUpdatedAt">—</span></div>
+            </div>
+            <div id="expenseChart" class="p-6 min-h-[220px] flex items-center justify-center">
+                <div id="chartPlaceholder" class="text-gray-400">Chargement du graphique...</div>
+                <canvas id="expenseChartCanvas" class="hidden max-w-full"></canvas>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Quick add modal (focus trap + ESC) -->
+<div id="quickAddModal" class="fixed inset-0 hidden items-center justify-center z-50" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="absolute inset-0 bg-black/40" onclick="toggleQuickAdd(false)" aria-hidden="true"></div>
+    <form id="quickAddForm" class="bg-white dark:bg-[#0b1220] card rounded-lg p-6 z-10 w-full max-w-md" onsubmit="return submitQuickAdd(event)" aria-labelledby="quickAddTitle">
+        <h4 id="quickAddTitle" class="text-lg font-semibold mb-3">Nouvelle transaction</h4>
+        <div class="space-y-3">
+            <input id="qa_description" required name="description" placeholder="Description" class="w-full p-2 rounded border focus-ring" />
+            <div class="flex gap-2">
+                <input id="qa_amount" required name="amount" type="number" step="0.01" placeholder="Montant" class="w-1/2 p-2 rounded border focus-ring" />
+                <select id="qa_type" name="type" class="w-1/2 p-2 rounded border focus-ring" aria-label="Type transaction">
+                    <option value="expense">Dépense</option>
+                    <option value="income">Revenu</option>
+                </select>
+            </div>
+            <div class="flex gap-2">
+                <input id="qa_date" name="txn_date" type="date" class="w-1/2 p-2 rounded border focus-ring" />
+                <select id="qa_category" name="category_id" class="w-1/2 p-2 rounded border focus-ring" aria-label="Catégorie"></select>
+            </div>
+            <div class="flex justify-end gap-2 mt-2">
+                <button type="button" class="px-3 py-2 rounded bg-gray-100" onclick="toggleQuickAdd(false)">Annuler</button>
+                <button type="submit" class="px-3 py-2 rounded bg-emerald-600 text-white">Ajouter</button>
+            </div>
+        </div>
+    </form>
 </div>
 
-<!-- Graphiques et autres contenus spécifiques au dashboard -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-    <div class="bg-white p-6 rounded-xl shadow-sm border">
-        <h3 class="text-lg font-semibold text-gray-700 mb-4">Dépenses par catégorie</h3>
-        <canvas id="categoryChart" width="400" height="200"></canvas>
-    </div>
-    
-    <div class="bg-white p-6 rounded-xl shadow-sm border">
-        <h3 class="text-lg font-semibold text-gray-700 mb-4">Tendances mensuelles</h3>
-        <canvas id="trendChart" width="400" height="200"></canvas>
-    </div>
-</div>
+<script>
+/* Utilities */
+const fmt = (v) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(v || 0);
+
+/* State + Abort Controllers */
+let abortControllers = {};
+function newAbort(key){
+    if(abortControllers[key]) abortControllers[key].abort();
+    abortControllers[key] = new AbortController();
+    return abortControllers[key].signal;
+}
+
+/* Theme */
+const themeToggle = document.getElementById('themeToggle');
+const themeIcon = document.getElementById('themeIcon');
+const savedTheme = localStorage.getItem('ft-theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+document.documentElement.setAttribute('data-theme', savedTheme === 'dark' ? 'dark' : 'light');
+themeIcon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+themeToggle?.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next === 'dark' ? 'dark' : 'light');
+    localStorage.setItem('ft-theme', next);
+    themeIcon.className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+    themeToggle.setAttribute('aria-pressed', next==='dark');
+});
+
+/* Alerts + offline */
+const alertEl = document.getElementById('globalAlert');
+function showAlert(message, type='info'){
+    alertEl.className = `p-3 rounded ${type==='error'?'bg-red-100 text-red-700':'bg-blue-100 text-blue-700'}`;
+    alertEl.textContent = message;
+    alertEl.classList.remove('hidden');
+    alertEl.setAttribute('aria-hidden','false');
+    setTimeout(()=>{ alertEl.classList.add('hidden'); alertEl.setAttribute('aria-hidden','true'); }, 5000);
+}
+function setOffline(offline){
+    document.getElementById('offlineBanner').classList.toggle('hidden', !offline);
+}
+window.addEventListener('online', ()=>setOffline(false));
+window.addEventListener('offline', ()=>setOffline(true));
+setOffline(!navigator.onLine);
+
+/* Quick add modal (focus trap + ESC) */
+const quickAddModal = document.getElementById('quickAddModal');
+const firstFocusableSelector = 'input,select,button,a[href],textarea,[tabindex]:not([tabindex="-1"])';
+let prevFocused;
+function trapFocus(container){
+    const focusable = Array.from(container.querySelectorAll(firstFocusableSelector)).filter(el => !el.disabled);
+    if(!focusable.length) return;
+    const first = focusable[0], last = focusable[focusable.length -1];
+    function onKey(e){
+        if(e.key === 'Tab'){
+            if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+            else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+        } else if(e.key === 'Escape'){ toggleQuickAdd(false); }
+    }
+    container._onKey = onKey;
+    container.addEventListener('keydown', onKey);
+    first.focus();
+}
+function releaseFocus(container){
+    if(container._onKey) container.removeEventListener('keydown', container._onKey);
+}
+function toggleQuickAdd(show=true){
+    if(show){
+        prevFocused = document.activeElement;
+        quickAddModal.classList.remove('hidden');
+        quickAddModal.setAttribute('aria-hidden','false');
+        populateCategories(); // ensure categories are loaded
+        trapFocus(quickAddModal);
+    } else {
+        quickAddModal.classList.add('hidden');
+        quickAddModal.setAttribute('aria-hidden','true');
+        releaseFocus(quickAddModal);
+        if(prevFocused?.focus) prevFocused.focus();
+    }
+}
+document.getElementById('quickAddBtn').addEventListener('click', ()=>toggleQuickAdd(true));
+document.addEventListener('keydown', (e)=>{ if(e.key==='n' && !e.repeat && !quickAddModal.classList.contains('hidden')) e.preventDefault(); if(e.key==='n' && !e.repeat) toggleQuickAdd(true); });
+
+/* Load categories for modal */
+async function populateCategories(){
+    const sel = document.getElementById('qa_category');
+    if(sel.dataset.loaded === '1') return;
+    sel.innerHTML = '<option>Chargement...</option>';
+    try {
+        const res = await fetch('/api/categories', { signal: newAbort('categories') });
+        const json = await res.json();
+        sel.innerHTML = '<option value="">— Aucune —</option>' + (json.success && json.data ? json.data.map(c=>`<option value="${c.id}">${c.name}</option>`).join('') : '');
+        sel.dataset.loaded = '1';
+    } catch (err) {
+        console.error('categories load', err);
+        sel.innerHTML = '<option value="">Erreur</option>';
+    }
+}
+
+/* Submit quick add with optimistic UI update */
+async function submitQuickAdd(e){
+    e.preventDefault();
+    const form = e.target;
+    const data = Object.fromEntries(new FormData(form));
+    // basic client validation
+    if(!data.amount || isNaN(parseFloat(data.amount))) return showAlert('Montant invalide', 'error');
+    try {
+        const res = await fetch('/api/transactions', {
+            method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data), signal:newAbort('postTx')
+        });
+        const json = await res.json();
+        if(json.success){
+            toggleQuickAdd(false);
+            chargerDonneesDashboard();
+            showAlert('Transaction ajoutée');
+        } else {
+            showAlert(json.message || 'Erreur ajout', 'error');
+        }
+    } catch (err) {
+        if(err.name === 'AbortError') return;
+        console.error(err);
+        showAlert('Erreur réseau', 'error');
+    }
+}
+
+/* CSV export (stream-safe) */
+document.getElementById('exportCsvBtn').addEventListener('click', async () => {
+    try {
+        const res = await fetch('/api/transactions?limit=1000', { signal: newAbort('export') });
+        const json = await res.json();
+        if(!json.success) return showAlert('Impossible d\'exporter', 'error');
+        const rows = json.data || [];
+        const csv = [['Date','Description','Catégorie','Montant','Type','Compte'], ...rows.map(r => [r.txn_date, `"${(r.description||'').replace(/"/g,'""')}"`, r.category?.name||'', r.amount, r.type, r.account||''])].map(r => r.join(',')).join('\r\n');
+        const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `transactions_${new Date().toISOString().slice(0,10)}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    } catch (err) {
+        if(err.name === 'AbortError') return;
+        console.error(err); showAlert('Erreur export CSV', 'error');
+    }
+});
+
+/* Fetch & render with abort + caching small responses */
+const cache = {};
+async function fetchJson(url, key){
+    try{
+        const res = await fetch(url, { signal:newAbort(key) });
+        const json = await res.json();
+        if(json && json.success) { cache[key] = json.data; return json; }
+        return json;
+    }catch(err){
+        if(err.name === 'AbortError') return { success:false, error:'aborted' };
+        console.error(url, err); return { success:false, error:err.message };
+    }
+}
+
+async function chargerDonneesDashboard(){
+    try{
+        await Promise.all([
+            chargerCartesResume(),
+            chargerTransactionsRecentes(),
+            chargerBudgetsActifs(),
+            chargerObjectifsEpargne()
+        ]);
+    }catch(e){ console.error(e); showAlert('Erreur chargement dashboard', 'error'); }
+}
+
+async function chargerCartesResume(){
+    const json = await fetchJson('/api/transactions/summary', 'summary');
+    if(!json.success) return;
+    const d = json.data || {};
+    const container = document.getElementById('summaryCards');
+    container.innerHTML = `
+        <div class="bg-white rounded-lg shadow p-6 flex items-center justify-between hover:shadow-lg transition">
+            <div>
+                <h3 class="text-sm font-medium text-gray-500">Revenus ce mois</h3>
+                <p class="text-2xl font-bold text-green-600">+${d.totalIncome || '0'} €</p>
+            </div>
+            <div class="text-blue-100 bg-green-50 p-3 rounded-lg">
+                <i class="fas fa-wallet text-green-600"></i>
+            </div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-6 flex items-center justify-between hover:shadow-lg transition">
+            <div>
+                <h3 class="text-sm font-medium text-gray-500">Dépenses ce mois</h3>
+                <p class="text-2xl font-bold text-red-600">-${d.totalExpenses || '0'} €</p>
+            </div>
+            <div class="text-blue-100 bg-red-50 p-3 rounded-lg">
+                <i class="fas fa-coins text-red-600"></i>
+            </div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-6 flex items-center justify-between hover:shadow-lg transition">
+            <div>
+                <h3 class="text-sm font-medium text-gray-500">Solde</h3>
+                <p class="text-2xl font-bold ${((d.balance||0) >= 0) ? 'text-green-600' : 'text-red-600'}">
+                    ${((d.balance||0) >= 0) ? '+' : ''}${d.balance || '0'} €
+                </p>
+            </div>
+            <div class="text-blue-100 bg-indigo-50 p-3 rounded-lg">
+                <i class="fas fa-chart-line text-indigo-600"></i>
+            </div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-6 flex items-center justify-between hover:shadow-lg transition">
+            <div>
+                <h3 class="text-sm font-medium text-gray-500">Transactions</h3>
+                <p class="text-2xl font-bold text-blue-600">${d.totalTransactions || '0'}</p>
+            </div>
+            <div class="text-blue-100 bg-blue-50 p-3 rounded-lg">
+                <i class="fas fa-list text-blue-600"></i>
+            </div>
+        </div>
+    `;
+}
+
+async function chargerTransactionsRecentes(){
+    const q = encodeURIComponent(document.getElementById('dashboardSearch')?.value || '');
+    const json = await fetchJson('/api/transactions?limit=7&q=' + q, 'recentTx');
+    const container = document.getElementById('recentTransactions');
+    if(!json.success || !json.data || json.data.length === 0){
+        container.innerHTML = '<div class="text-center text-gray-500 py-6">Aucune transaction récente</div>'; return;
+    }
+    container.innerHTML = json.data.map(tx => `
+        <div class="flex justify-between items-center py-3 border-b last:border-b-0 hover:bg-gray-50 rounded transition">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center bg-gray-100 text-gray-700 text-sm font-semibold">
+                    ${tx.category?.name ? tx.category.name.charAt(0).toUpperCase() : tx.description?.charAt(0).toUpperCase() || 'T'}
+                </div>
+                <div>
+                    <p class="font-medium">${tx.description || 'Sans description'}</p>
+                    <p class="text-sm text-gray-500">${tx.txn_date} · ${tx.category?.name || '—'}</p>
+                </div>
+            </div>
+            <div class="text-right">
+                <div class="font-bold ${tx.type === 'income' ? 'text-green-600' : 'text-red-600'}">
+                    ${tx.type === 'income' ? '+' : '-'}${tx.amount} €
+                </div>
+                <div class="text-xs text-gray-400">${tx.account || ''}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+async function chargerBudgetsActifs(){
+    const json = await fetchJson('/api/budgets/active', 'activeBudgets');
+    const container = document.getElementById('activeBudgets');
+    if(!json.success || !json.data || json.data.length === 0){
+        container.innerHTML = '<div class="text-center text-gray-500 py-4">Aucun budget actif</div>'; return;
+    }
+    container.innerHTML = json.data.slice(0,4).map(b => {
+        const perc = Math.round(b.progress?.percentage || 0);
+        const color = perc>=100 ? 'bg-red-500' : (perc>=80 ? 'bg-yellow-500' : 'bg-green-500');
+        return `
+            <div class="mb-4 last:mb-0" role="group" aria-label="Budget ${b.category?.name}">
+                <div class="flex justify-between text-sm mb-1">
+                    <span class="font-medium">${b.category?.name || 'Catégorie inconnue'}</span>
+                    <span>${perc}%</span>
+                </div>
+                <div class="w-full bg-gray-100 rounded-full h-2" aria-hidden="true">
+                    <div class="h-2 rounded-full ${color}" style="width: ${Math.min(perc,100)}%"></div>
+                </div>
+                <div class="flex justify-between text-xs text-gray-500 mt-1">
+                    <span>${b.progress?.spent || 0} € / ${b.amount_limit} €</span>
+                    <button class="text-xs text-blue-600 hover:underline" onclick="window.location='/dashboard/budgets/${b.id}'" title="Voir détail">Détails</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+async function chargerObjectifsEpargne(){
+    const json = await fetchJson('/api/saving-goals?limit=3', 'savingGoals');
+    const container = document.getElementById('savingsGoals');
+    if(!json.success || !json.data || json.data.length === 0){
+        container.innerHTML = '<div class="text-center text-gray-500 py-4">Aucun objectif d\'épargne</div>'; return;
+    }
+    container.innerHTML = json.data.slice(0,3).map(g => {
+        const perc = Math.round(g.progress?.percentage || 0);
+        return `
+            <div class="mb-4 last:mb-0">
+                <div class="flex justify-between text-sm mb-1">
+                    <span class="font-medium">${g.title}</span>
+                    <span>${perc}%</span>
+                </div>
+                <div class="w-full bg-gray-100 rounded-full h-3">
+                    <div class="h-3 rounded-full bg-green-500" style="width: ${Math.min(perc,100)}%"></div>
+                </div>
+                <div class="flex justify-between text-xs text-gray-500 mt-1">
+                    <span>${goal.current_amount} € / ${goal.target_amount} €</span>
+                    <button class="text-xs text-blue-600 hover:underline" onclick="window.location='/dashboard/savings/${goal.id}'" title="Voir objectif">Voir</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function obtenirCouleurProgres(percentage) {
+    if (percentage >= 100) return 'bg-red-500';
+    if (percentage >= 80) return 'bg-yellow-500';
+    return 'bg-green-500';
+}
+
+/* Chart rendering (if Chart.js is available) */
+let expenseChartInstance;
+async function renderExpenseChart() {
+    const canvas = document.getElementById('expenseChartCanvas');
+    const placeholder = document.getElementById('chartPlaceholder');
+    try {
+        const response = await fetch('/api/expenses/by-category');
+        const result = await response.json();
+        const labels = (result.success && result.data) ? result.data.map(d => d.category) : ['Housing','Food','Other'];
+        const values = (result.success && result.data) ? result.data.map(d => d.amount) : [40,30,30];
+
+        placeholder.classList.add('hidden');
+        canvas.classList.remove('hidden');
+
+        if (typeof Chart !== 'undefined') {
+            const ctx = canvas.getContext('2d');
+            if (expenseChartInstance) expenseChartInstance.destroy();
+            expenseChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels,
+                    datasets: [{ data: values, backgroundColor: ['#0ea5e9','#10b981','#f59e0b','#a855f7','#ef4444','#6b7280'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '60%' }
+            });
+            document.getElementById('chartUpdatedAt').textContent = new Date().toLocaleString();
+        } else {
+            // Chart.js absent: show small summary
+            placeholder.classList.remove('hidden');
+            placeholder.textContent = labels.map((l,i) => `${l}: ${values[i]} €`).join(' · ');
+            document.getElementById('chartUpdatedAt').textContent = new Date().toLocaleString();
+        }
+    } catch (err) {
+        console.error('Erreur chart:', err);
+        placeholder.textContent = 'Impossible de charger le graphique';
+    }
+}
+
+// Call render chart after main data loaded
+document.addEventListener('DOMContentLoaded', () => {
+    // small delay to ensure data fetches done
+    setTimeout(renderExpenseChart, 600);
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Event delegation for timeframe buttons
+    document.querySelectorAll('.time-filter').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            document.querySelectorAll('.time-filter').forEach(b => b.classList.remove('active', 'text-blue-600'));
+            e.currentTarget.classList.add('active', 'text-blue-600');
+            // reload data with range = e.currentTarget.dataset.range
+            chargerDonneesDashboard();
+        });
+    });
+
+    // Debounced search
+    const searchInput = document.getElementById('dashboardSearch');
+    let searchTimeout;
+    searchInput?.addEventListener('input', () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            chargerDonneesDashboard();
+        }, 350);
+    });
+
+    chargerDonneesDashboard();
+});
+</script>
+</body>
+</html>

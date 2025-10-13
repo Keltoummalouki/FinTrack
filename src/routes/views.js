@@ -1,54 +1,61 @@
 import express from 'express';
-import { requireAuth, requireGuest } from '../middlewares/auth.js';
+import { requireAuth } from '../middlewares/auth.js';
+import dashboardRoutes from './views/dashboard.js';
 
 const router = express.Router();
 
-// globals var Middleware  
-router.use((req, res, next) => {
-    res.locals.messages = req.session?.messages || {}; 
-    res.locals.user = res.locals.currentUser;
-    res.locals.scripts = [];
-    
-    if (req.session?.messages) {
-        delete req.session.messages;
+router.get('/', (req, res) => {
+    if (req.session.userId) {
+        return res.redirect('/dashboard');
     }
     
-    next();
-});
-
-router.get('/', requireGuest, (req, res) => {
-    res.render('pages/home', {  
-        title: 'Accueil - FinTrack',
-        pageTitle: 'Bienvenue sur FinTrack'
+    res.render('pages/home', {
+        title: 'Welcome to FinTrack',
+        user: null,
+        activePage: 'home'
     });
 });
 
-router.get('/register', requireGuest, (req, res) => {
-    res.render('auth/register', {  
-        title: 'Inscription - FinTrack',
-        pageTitle: 'Créer un compte'
+router.get('/login', (req, res) => {
+    if (req.session.userId) {
+        return res.redirect('/dashboard');
+    }
+    
+    res.render('auth/login', {
+        title: 'Login - FinTrack',
+        user: null,
+        activePage: 'login'
     });
 });
 
-router.get('/login', requireGuest, (req, res) => {
-    res.render('auth/login', {   
-        title: 'Connexion - FinTrack',
-        pageTitle: 'Se connecter',
-        redirectUrl: req.query.redirect || '/'
-    });
-});
-
-router.get('/dashboard', requireAuth, (req, res) => {
-    res.render('pages/dashboard', {  
-        title: 'Dashboard - FinTrack',
-        pageTitle: 'Tableau de bord'
+router.get('/register', (req, res) => {
+    if (req.session.userId) {
+        return res.redirect('/dashboard');
+    }
+    
+    res.render('auth/register', {
+        title: 'Register - FinTrack',
+        user: null,
+        activePage: 'register'
     });
 });
 
 router.get('/profile', requireAuth, (req, res) => {
-    res.render('pages/profile', {  
+    res.render('pages/profile', {
         title: 'Profile - FinTrack',
-        pageTitle: 'Profile'
+        user: req.user,
+        activePage: 'profile'
+    });
+});
+
+router.use('/dashboard', dashboardRoutes);
+
+router.get('/logout', (req, res) => {
+    req.session.destroy((err) => {
+        if (err) {
+            console.error('Error destroying session:', err);
+        }
+        res.redirect('/');
     });
 });
 

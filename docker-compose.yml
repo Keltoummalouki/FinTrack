@@ -24,21 +24,24 @@ services:
     ports:
       - "${DOCKER_PORT}:3000"
     environment:
-      NODE_ENV: ${NODE_ENV}
-      PORT: ${PORT}
-      DB_HOST: ${DB_HOST}
+      NODE_ENV: development
+      PORT: 3000
+      DB_HOST: mysql
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME}
-      DB_PORT: ${DB_PORT}
+      DB_PORT: 3306
       SESSION_SECRET: ${SESSION_SECRET}
     volumes:
+      # Volume bind pour le code source (hot reload)
       - .:/usr/src/app
+      # Volume anonyme pour node_modules (évite les conflits)
       - /usr/src/app/node_modules
     depends_on:
       - mysql
     networks:
       - fintrack_network
+    # Attendre que MySQL soit prêt puis démarrer nodemon
     command: ["sh", "-c", "sleep 10 && npm run dev"]
 
   phpmyadmin:

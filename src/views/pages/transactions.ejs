@@ -1,0 +1,414 @@
+<div class="container mx-auto px-4 py-8">
+  <!-- Header -->
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-800">Transactions</h1>
+      <p class="text-gray-500 text-sm">Filtre, tri, export et gestion rapide des transactions.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="exportCsvBtn" class="px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200">
+        <i class="fas fa-file-csv mr-2"></i>Exporter
+      </button>
+      <button id="addTransactionBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg">
+        <i class="fas fa-plus mr-2"></i>Nouvelle transaction
+      </button>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="bg-white rounded-lg shadow p-6 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
+      <div class="col-span-2">
+        <div class="relative">
+          <input id="txSearch" type="search" placeholder="Rechercher description..." class="pl-9 pr-3 py-2 rounded-lg border border-gray-200 shadow-sm w-full focus:ring-2 focus:ring-blue-200" />
+          <span class="absolute left-3 top-2.5 text-gray-400">🔎</span>
+        </div>
+      </div>
+      <select id="typeFilter" class="border rounded px-3 py-2">
+        <option value="">Tous types</option>
+        <option value="income">Revenus</option>
+        <option value="expense">Dépenses</option>
+      </select>
+      <select id="categoryFilter" class="border rounded px-3 py-2">
+        <option value="">Toutes catégories</option>
+      </select>
+      <input type="date" id="startDate" class="border rounded px-3 py-2" placeholder="Début" />
+      <input type="date" id="endDate" class="border rounded px-3 py-2" placeholder="Fin" />
+      <select id="sortSelect" class="border rounded px-3 py-2">
+        <option value="date_desc">Date (récent)</option>
+        <option value="date_asc">Date (ancien)</option>
+        <option value="amount_desc">Montant (desc)</option>
+        <option value="amount_asc">Montant (asc)</option>
+      </select>
+      <select id="pageSize" class="border rounded px-3 py-2">
+        <option value="10">10/page</option>
+        <option value="20" selected>20/page</option>
+        <option value="50">50/page</option>
+      </select>
+      <button id="resetFilters" class="border rounded px-3 py-2 hover:bg-gray-50">Réinitialiser</button>
+    </div>
+  </div>
+
+  <!-- Liste -->
+  <div class="bg-white rounded-lg shadow">
+    <div id="transactionsList" class="p-6 grid grid-cols-1 gap-3">
+      <!-- Skeletons au chargement -->
+      <div class="animate-pulse h-16 bg-gray-100 rounded"></div>
+      <div class="animate-pulse h-16 bg-gray-100 rounded"></div>
+      <div class="animate-pulse h-16 bg-gray-100 rounded"></div>
+    </div>
+    <nav id="txPagination" class="flex items-center justify-center gap-2 p-4 border-t"></nav>
+  </div>
+
+  <!-- Toast -->
+  <div id="txToast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm px-4 py-2 rounded-lg shadow"></div>
+</div>
+
+<!-- Modal Add/Edit -->
+<div id="txModal" class="fixed inset-0 hidden items-center justify-center z-50">
+  <div class="absolute inset-0 bg-black/40" data-close="true"></div>
+  <form id="txForm" class="bg-white rounded-lg p-6 shadow z-10 w-full max-w-md">
+    <h2 id="txModalTitle" class="text-xl font-semibold mb-4">Nouvelle transaction</h2>
+    <input type="hidden" id="txId" />
+    <div class="space-y-3">
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Description</label>
+        <input id="txDesc" required minlength="2" maxlength="255" class="w-full p-2 rounded border focus:ring-2 focus:ring-blue-200" />
+      </div>
+      <div class="flex gap-3">
+        <div class="flex-1">
+          <label class="block text-sm text-gray-600 mb-1">Montant</label>
+          <input id="txAmount" required type="number" step="0.01" min="0.01" class="w-full p-2 rounded border focus:ring-2 focus:ring-blue-200" />
+        </div>
+        <div class="flex-1">
+          <label class="block text-sm text-gray-600 mb-1">Type</label>
+          <select id="txType" class="w-full p-2 rounded border">
+            <option value="expense">Dépense</option>
+            <option value="income">Revenu</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <div class="flex-1">
+          <label class="block text-sm text-gray-600 mb-1">Date</label>
+          <input id="txDate" type="date" class="w-full p-2 rounded border" />
+        </div>
+        <div class="flex-1">
+          <label class="block text-sm text-gray-600 mb-1">Catégorie</label>
+          <select id="txCategory" class="w-full p-2 rounded border">
+            <option value="">—</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" class="px-3 py-2 rounded bg-gray-100" data-close="true">Annuler</button>
+        <button type="submit" class="px-3 py-2 rounded bg-blue-600 text-white">Enregistrer</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+/* State */
+const state = { q: '', type: '', categoryId: '', start: '', end: '', sort: 'date_desc', page: 1, limit: 20, totalPages: 1 };
+let abortCtl;
+
+/* Elements */
+const listEl = document.getElementById('transactionsList');
+const pagEl = document.getElementById('txPagination');
+const toast = document.getElementById('txToast');
+const searchEl = document.getElementById('txSearch');
+const typeEl = document.getElementById('typeFilter');
+const catEl = document.getElementById('categoryFilter');
+const startEl = document.getElementById('startDate');
+const endEl = document.getElementById('endDate');
+const sortEl = document.getElementById('sortSelect');
+const sizeEl = document.getElementById('pageSize');
+const exportBtn = document.getElementById('exportCsvBtn');
+const resetBtn = document.getElementById('resetFilters');
+const modal = document.getElementById('txModal');
+const form = document.getElementById('txForm');
+const mTitle = document.getElementById('txModalTitle');
+const fId = document.getElementById('txId');
+const fDesc = document.getElementById('txDesc');
+const fAmount = document.getElementById('txAmount');
+const fType = document.getElementById('txType');
+const fDate = document.getElementById('txDate');
+const fCategory = document.getElementById('txCategory');
+
+/* Init */
+document.addEventListener('DOMContentLoaded', () => {
+  hydrateFromURL();
+  bindEvents();
+  loadCategories();
+  loadTransactions();
+});
+
+/* Events */
+function bindEvents(){
+  document.getElementById('addTransactionBtn').addEventListener('click', openCreate);
+  modal.addEventListener('click', (e) => { if (e.target.dataset.close === 'true') closeModal(); });
+  document.addEventListener('keydown', (e) => { const t = document.activeElement?.tagName; const typing = t==='INPUT'||t==='TEXTAREA'; if(e.key==='/' && !typing){ e.preventDefault(); searchEl.focus(); } if(e.key==='n' && !typing){ e.preventDefault(); openCreate(); } if(e.key==='Escape' && !modal.classList.contains('hidden')) closeModal(); });
+
+  searchEl.addEventListener('input', debounce(()=>{ state.q = (searchEl.value||'').trim().toLowerCase(); state.page = 1; syncURL(); loadTransactions(); }, 300));
+  typeEl.addEventListener('change', ()=>{ state.type = typeEl.value; state.page = 1; syncURL(); loadTransactions(); });
+  catEl.addEventListener('change', ()=>{ state.categoryId = catEl.value; state.page = 1; syncURL(); loadTransactions(); });
+  startEl.addEventListener('change', ()=>{ state.start = startEl.value; state.page = 1; syncURL(); loadTransactions(); });
+  endEl.addEventListener('change', ()=>{ state.end = endEl.value; state.page = 1; syncURL(); loadTransactions(); });
+  sortEl.addEventListener('change', ()=>{ state.sort = sortEl.value; syncURL(); loadTransactions(); });
+  sizeEl.addEventListener('change', ()=>{ state.limit = parseInt(sizeEl.value,10)||20; state.page = 1; syncURL(); loadTransactions(); });
+  exportBtn.addEventListener('click', exportCSV);
+  resetBtn.addEventListener('click', ()=>{ state.q=''; state.type=''; state.categoryId=''; state.start=''; state.end=''; state.sort='date_desc'; state.page=1; state.limit=parseInt(sizeEl.value,10)||20; applyStateToControls(); syncURL(); loadTransactions(); });
+
+  form.addEventListener('submit', submitTx);
+}
+
+/* URL state */
+function hydrateFromURL(){
+  const sp = new URLSearchParams(location.search);
+  state.q = sp.get('q') || '';
+  state.type = sp.get('type') || '';
+  state.categoryId = sp.get('category_id') || '';
+  state.start = sp.get('start') || '';
+  state.end = sp.get('end') || '';
+  state.sort = sp.get('sort') || 'date_desc';
+  state.page = parseInt(sp.get('page') || '1', 10);
+  state.limit = parseInt(sp.get('limit') || '20', 10);
+  applyStateToControls();
+}
+function applyStateToControls(){
+  searchEl.value = state.q;
+  typeEl.value = state.type;
+  catEl.value = state.categoryId;
+  startEl.value = state.start;
+  endEl.value = state.end;
+  sortEl.value = state.sort;
+  sizeEl.value = String(state.limit);
+}
+function syncURL(){
+  const sp = new URLSearchParams();
+  if (state.q) sp.set('q', state.q);
+  if (state.type) sp.set('type', state.type);
+  if (state.categoryId) sp.set('category_id', state.categoryId);
+  if (state.start) sp.set('start', state.start);
+  if (state.end) sp.set('end', state.end);
+  if (state.sort && state.sort !== 'date_desc') sp.set('sort', state.sort);
+  if (state.page && state.page !== 1) sp.set('page', String(state.page));
+  if (state.limit && state.limit !== 20) sp.set('limit', String(state.limit));
+  history.replaceState(null, '', `${location.pathname}?${sp.toString()}`);
+}
+
+/* Fetch categories */
+async function loadCategories(){
+  try {
+    const res = await fetch('/api/categories');
+    const json = await res.json();
+    if (json.success && Array.isArray(json.data)) {
+      catEl.innerHTML = '<option value="">Toutes catégories</option>' + json.data.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      fCategory.innerHTML = '<option value="">—</option>' + json.data.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      if (state.categoryId) catEl.value = state.categoryId;
+    }
+  } catch(e){ console.warn('categories', e); }
+}
+
+/* Fetch + render transactions */
+async function loadTransactions(){
+  // cancel previous
+  if (abortCtl) abortCtl.abort();
+  abortCtl = new AbortController();
+
+  renderSkeletons();
+
+  try {
+    const { orderBy, orderDirection } = mapSort(state.sort);
+    const params = new URLSearchParams({
+      limit: String(state.limit),
+      offset: String((state.page - 1) * state.limit),
+      orderBy,
+      orderDirection
+    });
+    if (state.type) params.set('type', state.type);
+    if (state.categoryId) params.set('category_id', state.categoryId);
+    if (state.start) params.set('start_date', state.start);
+    if (state.end) params.set('end_date', state.end);
+    if (state.q) params.set('q', state.q); // if backend supports q
+
+    const res = await fetch(`/api/transactions?${params.toString()}`, { signal: abortCtl.signal });
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message || 'Erreur chargement');
+
+    const items = json.data || [];
+    renderList(items);
+
+    // pagination: prefer server pagination if provided
+    const total = json.pagination?.totalItems ?? json.count ?? (state.page * state.limit + (items.length === state.limit ? state.limit : 0));
+    state.totalPages = Math.max(1, Math.ceil((total || items.length) / state.limit));
+    renderPagination();
+  } catch(e){
+    if (e.name === 'AbortError') return;
+    console.error(e);
+    listEl.innerHTML = `<div class="col-span-full bg-red-50 text-red-700 p-4 rounded">Impossible de charger les transactions.</div>`;
+    pagEl.innerHTML = '';
+  }
+}
+
+function renderSkeletons(){
+  listEl.innerHTML = Array.from({length: 6}).map(()=>`<div class="animate-pulse h-16 bg-gray-100 rounded"></div>`).join('');
+}
+
+function renderList(transactions){
+  if (!transactions.length) {
+    listEl.innerHTML = '<div class="text-center text-gray-500 py-10">Aucune transaction.</div>';
+    return;
+  }
+  listEl.innerHTML = transactions.map(t => {
+    const isIncome = t.type === 'income';
+    const sign = isIncome ? '+' : '−';
+    const cat = t.category || {};
+    const badge = cat.name ? `<span class="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs" style="background:${(cat.color||'#eef2ff')}22;border:1px solid ${(cat.color||'#6366f1')}33;color:${cat.color||'#334155'}">${cat.icon||'🏷️'} ${escapeHtml(cat.name)}</span>` : '';
+    return `
+      <div class="border rounded-lg p-3 flex items-center justify-between hover:bg-gray-50">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center bg-gray-100">${cat.icon || (isIncome ? '💸' : '🧾')}</div>
+          <div>
+            <div class="font-medium">${escapeHtml(t.description || 'Sans description')}${badge}</div>
+            <div class="text-xs text-gray-500">${fmtDate(t.txn_date)}</div>
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="font-bold ${isIncome ? 'text-green-600' : 'text-red-600'}">${sign}${fmt(t.amount)}</div>
+          <div class="space-x-2 mt-1 text-sm">
+            <button class="text-blue-600 hover:underline" onclick="openEdit(${t.id})">Modifier</button>
+            <button class="text-red-600 hover:underline" onclick="deleteTx(${t.id})">Supprimer</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderPagination(){
+  const c = state.page, total = state.totalPages;
+  const prevDisabled = c <= 1, nextDisabled = c >= total;
+  const pages = [];
+  const start = Math.max(1, c - 2), end = Math.min(total, c + 2);
+  for (let i = start; i <= end; i++) pages.push(i);
+  pagEl.innerHTML = `
+    <button class="px-3 py-1 rounded border ${prevDisabled?'opacity-50 cursor-not-allowed':''}" ${prevDisabled?'disabled':''} onclick="goPage(${c-1})">Préc.</button>
+    ${start > 1 ? `<button class="px-3 py-1 rounded border" onclick="goPage(1)">1</button><span class="px-2">…</span>` : ''}
+    ${pages.map(n => `<button class="px-3 py-1 rounded border ${n===c?'bg-blue-600 text-white border-blue-600':''}" onclick="goPage(${n})">${n}</button>`).join('')}
+    ${end < total ? `<span class="px-2">…</span><button class="px-3 py-1 rounded border" onclick="goPage(${total})">${total}</button>` : ''}
+    <button class="px-3 py-1 rounded border ${nextDisabled?'opacity-50 cursor-not-allowed':''}" ${nextDisabled?'disabled':''} onclick="goPage(${c+1})">Suiv.</button>
+  `;
+}
+function goPage(n){ if (n<1 || n>state.totalPages) return; state.page = n; syncURL(); loadTransactions(); }
+
+/* Modal Create/Edit */
+function openCreate(){
+  mTitle.textContent = 'Nouvelle transaction';
+  fId.value = '';
+  form.reset();
+  fDate.value = new Date().toISOString().slice(0,10);
+  openModal();
+}
+async function openEdit(id){
+  try {
+    const res = await fetch(`/api/transactions/${id}`);
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message || 'Erreur');
+    const t = json.data;
+    fId.value = t.id;
+    fDesc.value = t.description || '';
+    fAmount.value = t.amount;
+    fType.value = t.type || 'expense';
+    fDate.value = t.txn_date || new Date().toISOString().slice(0,10);
+    fCategory.value = t.category_id || '';
+    mTitle.textContent = 'Modifier la transaction';
+    openModal();
+  } catch(e){ console.error(e); toastMsg('Impossible de charger la transaction', 'error'); }
+}
+async function submitTx(e){
+  e.preventDefault();
+  const payload = {
+    description: fDesc.value.trim(),
+    amount: parseFloat(fAmount.value),
+    type: fType.value,
+    txn_date: fDate.value || new Date().toISOString().slice(0,10),
+    category_id: fCategory.value || null
+  };
+  if (!payload.description || !payload.amount || payload.amount <= 0) { toastMsg('Vérifier les champs', 'error'); return; }
+  try {
+    const isEdit = !!fId.value;
+    const res = await fetch(isEdit ? `/api/transactions/${fId.value}` : '/api/transactions', {
+      method: isEdit ? 'PUT' : 'POST',
+      headers: { 'Content-Type':'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message || 'Erreur enregistrement');
+    closeModal();
+    toastMsg(isEdit ? 'Transaction mise à jour' : 'Transaction créée');
+    loadTransactions();
+  } catch(e){ console.error(e); toastMsg(e.message || 'Erreur serveur', 'error'); }
+}
+async function deleteTx(id){
+  if (!confirm('Supprimer cette transaction ?')) return;
+  try {
+    const res = await fetch(`/api/transactions/${id}`, { method:'DELETE' });
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message || 'Erreur suppression');
+    toastMsg('Transaction supprimée');
+    loadTransactions();
+  } catch(e){ console.error(e); toastMsg(e.message || 'Erreur serveur', 'error'); }
+}
+function openModal(){ modal.classList.remove('hidden'); modal.classList.add('flex'); setTimeout(()=>fDesc.focus(), 0); }
+function closeModal(){ modal.classList.add('hidden'); modal.classList.remove('flex'); }
+
+/* Export CSV */
+async function exportCSV(){
+  try {
+    const { orderBy, orderDirection } = mapSort(state.sort);
+    const params = new URLSearchParams({
+      limit: '1000',
+      orderBy,
+      orderDirection
+    });
+    if (state.type) params.set('type', state.type);
+    if (state.categoryId) params.set('category_id', state.categoryId);
+    if (state.start) params.set('start_date', state.start);
+    if (state.end) params.set('end_date', state.end);
+    if (state.q) params.set('q', state.q);
+    const res = await fetch(`/api/transactions?${params.toString()}`);
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message || 'Export impossible');
+    const rows = json.data || [];
+    const header = ['Date','Description','Catégorie','Montant','Type'];
+    const csv = [header.join(','), ...rows.map(r => {
+      const cat = r.category?.name || '';
+      const line = [r.txn_date, (r.description||'').replace(/"/g,'""'), cat, r.amount, r.type];
+      return line.map(v => `"${String(v)}"`).join(',');
+    })].join('\r\n');
+    const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `transactions_${new Date().toISOString().slice(0,10)}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  } catch(e){ console.error(e); toastMsg('Erreur export CSV', 'error'); }
+}
+
+/* Helpers */
+function mapSort(s){
+  if (s === 'date_asc') return { orderBy:'txn_date', orderDirection:'ASC' };
+  if (s === 'amount_desc') return { orderBy:'amount', orderDirection:'DESC' };
+  if (s === 'amount_asc') return { orderBy:'amount', orderDirection:'ASC' };
+  return { orderBy:'txn_date', orderDirection:'DESC' };
+}
+function toastMsg(msg, type='info'){
+  toast.textContent = msg;
+  toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 text-sm px-4 py-2 rounded-lg shadow ${type==='error'?'bg-red-600':'bg-slate-900'} text-white`;
+  toast.classList.remove('hidden');
+  setTimeout(()=> toast.classList.add('hidden'), 2500);
+}
+function debounce(fn, t){ let h; return (...a)=>{ clearTimeout(h); h=setTimeout(()=>fn(...a), t); }; }
+function fmt(v){ return new Intl.NumberFormat('fr-FR', { style:'currency', currency:'EUR', maximumFractionDigits: 2 }).format(Number(v)||0); }
+function fmtDate(iso){ return iso ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' }).format(new Date(iso)) : '—'; }
+function escapeHtml(s=''){ return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+</script>

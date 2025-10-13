@@ -62,7 +62,7 @@ const User = sequelize.define('User', {
 });
 
     User.prototype.checkPassword = async function (plainPassword) {
-        return await bcrypt.compare(plainPassword, this.password_hash) // compare return true/false
+        return await bcrypt.compare(plainPassword, this.password_hash);
     }
 
     User.prototype.getPublicInfo = function() {
@@ -78,16 +78,17 @@ const User = sequelize.define('User', {
 }
 
     User.createUser = async function (userData) {
-        const { name, email, password, currency, avatar} = userData;
+        const { name, email, password, currency, avatar_url } = userData;
+
+        const hashed = await bcrypt.hash(password, 10);
 
         return await this.create({
-            name: name.trim(), // remove whitespace both sides
-            email: email.toLowerCase().trim(), // remove whiteSpaces from both sides
-            password_hash: password,
+            name: name.trim(),
+            email: email.toLowerCase().trim(),
+            password_hash: hashed,
             currency: currency || 'MAD',
-            avatar_url: avatar || null
+            avatar_url: avatar_url || null
         });
-
     };
 
 export default User;
