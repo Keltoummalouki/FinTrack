@@ -12,10 +12,10 @@ import sequelize from './src/config/sequelize.js';
 
   try {
     await sequelize.authenticate();
-    console.log('✅ authenticate() OK');
+    console.log(' authenticate() OK');
 
     const [rows] = await sequelize.query('SELECT VERSION() AS version, NOW() AS now, DATABASE() AS db, USER() AS user');
-    console.log('✅ Raw query OK:', rows[0]);
+    console.log(' Raw query OK:', rows[0]);
 
     const Ping = sequelize.define('ConnTest', {
       name: { type: DataTypes.STRING(64), allowNull: false }
@@ -24,12 +24,12 @@ import sequelize from './src/config/sequelize.js';
     await Ping.sync(); // crée si absent
     await Ping.create({ name: 'ok ' + new Date().toISOString() });
     const count = await Ping.count();
-    console.log('✅ Insert/Count OK. rows:', count);
+    console.log(' Insert/Count OK. rows:', count);
 
-    console.log('🎉 Sequelize connection test passed');
+    console.log(' Sequelize connection test passed');
   } catch (e) {
     const orig = e.original || e.parent || e;
-    console.error('❌ Sequelize ERROR:', {
+    console.error(' Sequelize ERROR:', {
       name: e.name,
       message: e.message,
       code: orig?.code,

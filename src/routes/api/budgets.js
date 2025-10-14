@@ -20,15 +20,15 @@ const router = express.Router();
 router.use(requireAuth);
 
 // Routes CRUD des budgets
-router.post('/', validateBudget, createBudget);              // POST /api/budgets
-router.get('/', listBudgets);                               // GET /api/budgets
-router.get('/active', getActiveBudgets);                    // GET /api/budgets/active
-router.get('/alerts', getBudgetAlerts);                     // GET /api/budgets/alerts
-router.get('/monthly-summary', getMonthlySummary);          // GET /api/budgets/monthly-summary
-router.get('/suggestions', getBudgetSuggestions);           // GET /api/budgets/suggestions
-router.get('/analytics', getBudgetAnalytics);               // GET /api/budgets/analytics
-router.get('/:id', showBudget);                            // GET /api/budgets/:id
-router.put('/:id', validateBudget, updateBudget);          // PUT /api/budgets/:id
-router.delete('/:id', deleteBudget);                       // DELETE /api/budgets/:id
+router.post('/', validateBudget, createBudget);              
+router.get('/', listBudgets);                               
+router.get('/active', getActiveBudgets);                    
+router.get('/alerts', getBudgetAlerts);                     
+router.get('/monthly-summary', getMonthlySummary);          
+router.get('/suggestions', getBudgetSuggestions);           
+router.get('/analytics', getBudgetAnalytics);               
+router.get('/:id', showBudget);                           
+router.put('/:id', validateBudget, updateBudget);          
+router.delete('/:id', deleteBudget);                    
 
 export default router;

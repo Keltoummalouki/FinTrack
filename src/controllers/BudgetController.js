@@ -4,27 +4,6 @@ import Budget from '../models/Budget.js';
 import Category from '../models/Category.js';
 import Transaction from '../models/Transaction.js';
 
-/**
- * BUDGET CONTROLLER
- * 
- * Manages budget creation, tracking, and monitoring for expense categories.
- * Provides comprehensive budget management with spending progress tracking,
- * alerts for budget overruns, and analytics for financial planning.
- * 
- * Features:
- * - Create budgets for specific categories and time periods
- * - Track spending progress against budget limits
- * - Generate budget alerts and notifications
- * - Provide budget analytics and suggestions
- * - Monitor monthly budget performance
- */
-
-/**
- * INPUT VALIDATION MIDDLEWARE
- * 
- * Defines validation rules for budget creation and updates.
- * Ensures data integrity and prevents invalid budget configurations.
- */
 export const validateBudget = [
     // Category validation: must be a valid expense category owned by user
     body('category_id')
@@ -69,23 +48,6 @@ export const validateBudget = [
         .withMessage('End date must be after start date')
 ];
 
-/**
- * CREATE NEW BUDGET
- * 
- * Creates a new budget for a specific expense category within a defined time period.
- * Validates category ownership, checks for overlapping periods, and ensures 
- * the category is an expense type suitable for budgeting.
- * 
- * @param {Object} req - Express request object containing budget data
- * @param {Object} res - Express response object
- * 
- * Process flow:
- * 1. Validate input data using express-validator
- * 2. Verify category ownership and type (must be expense)
- * 3. Check for overlapping budget periods for same category
- * 4. Create new budget record with calculated metadata
- * 5. Return created budget with initial progress data
- */
 export const createBudget = async (req, res) => {
     try {
         // Step 1: Check for validation errors from middleware
@@ -158,23 +120,6 @@ export const createBudget = async (req, res) => {
     }
 };
 
-/**
- * LIST USER BUDGETS
- * 
- * Retrieves all budgets for the authenticated user with optional filtering.
- * Supports filtering by active status, category, date range, and includes
- * real-time spending progress for each budget.
- * 
- * @param {Object} req - Express request object with optional query parameters
- * @param {Object} res - Express response object
- * 
- * Query parameters:
- * - active: true/false to filter only active budgets
- * - category_id: filter by specific category
- * - start_date: filter budgets starting after this date
- * - end_date: filter budgets ending before this date
- * - include_progress: true/false to include spending progress (default: true)
- */
 export const listBudgets = async (req, res) => {
     try {
         const userId = req.user.id;
@@ -222,15 +167,6 @@ export const listBudgets = async (req, res) => {
     }
 };
 
-/**
- * GET SINGLE BUDGET
- * 
- * Retrieves a specific budget by ID with detailed progress information.
- * Includes comprehensive spending analysis, daily burn rate, and projections.
- * 
- * @param {Object} req - Express request object with budget ID in params
- * @param {Object} res - Express response object
- */
 export const showBudget = async (req, res) => {
     try {
         const budgetId = req.params.id;
@@ -285,15 +221,6 @@ export const showBudget = async (req, res) => {
     }
 };
 
-/**
- * UPDATE BUDGET
- * 
- * Modifies an existing budget while maintaining data integrity.
- * Validates ownership, checks for period overlaps, and updates progress tracking.
- * 
- * @param {Object} req - Express request object with budget ID and update data
- * @param {Object} res - Express response object
- */
 export const updateBudget = async (req, res) => {
     try {
         // Step 1: Validate input data
@@ -429,15 +356,6 @@ export const updateBudget = async (req, res) => {
     }
 };
 
-/**
- * DELETE BUDGET
- * 
- * Removes a budget from the system with ownership verification.
- * Note: This doesn't affect historical transactions, only removes the budget tracking.
- * 
- * @param {Object} req - Express request object with budget ID
- * @param {Object} res - Express response object
- */
 export const deleteBudget = async (req, res) => {
     try {
         const budgetId = req.params.id;
@@ -481,15 +399,6 @@ export const deleteBudget = async (req, res) => {
     }
 };
 
-/**
- * GET ACTIVE BUDGETS
- * 
- * Retrieves all currently active budgets for the user with real-time progress.
- * Active budgets are those where the current date falls within the budget period.
- * 
- * @param {Object} req - Express request object
- * @param {Object} res - Express response object
- */
 export const getActiveBudgets = async (req, res) => {
     try {
         const userId = req.user.id;
@@ -521,19 +430,6 @@ export const getActiveBudgets = async (req, res) => {
     }
 };
 
-/**
- * GET BUDGET ALERTS
- * 
- * Returns budgets that have exceeded warning or danger thresholds.
- * Useful for dashboard notifications and email alerts.
- * 
- * @param {Object} req - Express request object with optional threshold parameters
- * @param {Object} res - Express response object
- * 
- * Query parameters:
- * - warning: percentage threshold for warning alerts (default: 80)
- * - danger: percentage threshold for danger alerts (default: 100)
- */
 export const getBudgetAlerts = async (req, res) => {
     try {
         const userId = req.user.id;
@@ -573,19 +469,6 @@ export const getBudgetAlerts = async (req, res) => {
     }
 };
 
-/**
- * GET MONTHLY BUDGET SUMMARY
- * 
- * Provides comprehensive budget performance analysis for a specific month.
- * Includes overall spending vs. budgeted amounts and category breakdowns.
- * 
- * @param {Object} req - Express request object with month/year parameters
- * @param {Object} res - Express response object
- * 
- * Query parameters:
- * - year: target year (default: current year)
- * - month: target month 1-12 (default: current month)
- */
 export const getMonthlySummary = async (req, res) => {
     try {
         const userId = req.user.id;
@@ -630,20 +513,6 @@ export const getMonthlySummary = async (req, res) => {
     }
 };
 
-/**
- * GET BUDGET SUGGESTIONS
- * 
- * Analyzes historical spending patterns to suggest optimal budget amounts
- * for categories. Uses statistical analysis of past transactions to recommend
- * realistic budget targets.
- * 
- * @param {Object} req - Express request object with analysis parameters
- * @param {Object} res - Express response object
- * 
- * Query parameters:
- * - months: number of months to analyze (default: 3)
- * - confidence: minimum confidence level for suggestions (default: medium)
- */
 export const getBudgetSuggestions = async (req, res) => {
     try {
         const userId = req.user.id;
@@ -687,15 +556,6 @@ export const getBudgetSuggestions = async (req, res) => {
     }
 };
 
-/**
- * GET BUDGET ANALYTICS
- * 
- * Provides comprehensive budget performance analytics including trends,
- * success rates, and comparative analysis across time periods.
- * 
- * @param {Object} req - Express request object
- * @param {Object} res - Express response object
- */
 export const getBudgetAnalytics = async (req, res) => {
     try {
         const userId = req.user.id;

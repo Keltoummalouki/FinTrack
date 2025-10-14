@@ -3,21 +3,6 @@ import Category from '../models/Category.js';
 import { where } from 'sequelize';
 import sequelize from '../config/sequelize.js';
 
-/**
-* Features:
-* - Create new transactions
-* - View all of a user's transactions
-* - View a specific transaction
-* - Edit an existing transaction
-* - Delete a transaction
-* 
- * INPUT VALIDATION MIDDLEWARE
- * 
- * Defines validation rules for category creation and updates.
- * These rules ensure data integrity and security before database operations.
- */
-
-
 export const validateTransaction = [
     body('type')
         .notEmpty().withMessage('Transaction type is required')
@@ -38,11 +23,6 @@ export const validateTransaction = [
         .isLength({ max: 255 }).withMessage('Description max length is 255')
         .trim().escape()
 ];
-
-/**
- * Create a new transaction
- * Validates input, checks category ownership, and inserts into DB.
- */
 
 export const CategoryCreate = async (req, res) => {
     try {

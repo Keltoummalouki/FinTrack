@@ -6,13 +6,6 @@ import path from 'path';
 import { fileURLToPath } from "url";
 import expressLayouts from 'express-ejs-layouts';
 
-import User from './models/User.js';
-import Category from "./models/Category.js";
-import Budget from "./models/Budget.js";
-import Transaction from "./models/Transaction.js";
-import SavingGoal from "./models/SavingGoal.js";
-import SavingGoalContribution from "./models/SavingGoalContribution.js";
-
 import authRoutes from './routes/auth.js';    
 import viewRoutes from './routes/views.js';
 import apiRoutes from './routes/api/index.js'; 
@@ -54,27 +47,27 @@ app.use((req, res, next) => {
 });
 
 
-app.use('/api/auth', authRoutes);     // Routes d'authentification
-app.use('/api', apiRoutes);           // NOUVEAU: Routes API
-app.use('/', viewRoutes);             // Routes des vues
+app.use('/api/auth', authRoutes);     
+app.use('/api', apiRoutes);           
+app.use('/', viewRoutes);            
 
 const initDatabase = async () => {
     try {
-        console.log('🔍 Initialisation de la base de données...');
+        console.log(' Initialisation de la base de données...');
         
         await sequelize.authenticate();
-        console.log('✅ Connexion MySQL établie');
+        console.log(' Connexion MySQL établie');
         
-        console.log('📋 Modèles définis:', Object.keys(sequelize.models));
+        console.log(' Modèles définis:', Object.keys(sequelize.models));
         
         await sequelize.sync({ 
             force: false,
             alter: true
         });
-        console.log('✅ Tables synchronisées');
+        console.log(' Tables synchronisées');
         
     } catch (error) {
-        console.error('❌ Erreur initialisation DB:', error.message);
+        console.error(' Erreur initialisation DB:', error.message);
     }
 };
 

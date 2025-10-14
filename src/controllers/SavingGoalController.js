@@ -4,27 +4,6 @@ import SavingGoal from '../models/SavingGoal.js';
 import SavingGoalContribution from '../models/SavingGoalContribution.js';
 import Transaction from '../models/Transaction.js';
 
-/**
- * SAVING GOAL CONTROLLER
- * 
- * Manages savings goal creation, tracking, and progress monitoring.
- * Provides comprehensive savings management with contribution tracking,
- * progress analysis, and goal achievement monitoring.
- * 
- * Features:
- * - Create and manage savings goals with target amounts and deadlines
- * - Track contributions and automatic progress updates
- * - Monitor goal completion status and deadlines
- * - Provide analytics and projections for goal achievement
- * - Generate savings reports and summaries
- */
-
-/**
- * INPUT VALIDATION MIDDLEWARE
- * 
- * Defines validation rules for savings goal creation and updates.
- * Ensures data integrity and prevents invalid goal configurations.
- */
 export const validateSavingGoal = [
     // Title validation: required, meaningful length
     body('title')
@@ -67,11 +46,6 @@ export const validateSavingGoal = [
         .escape()
 ];
 
-/**
- * CONTRIBUTION VALIDATION MIDDLEWARE
- * 
- * Validates contribution amounts for adding money to savings goals.
- */
 export const validateContribution = [
     // Amount validation: must be positive
     body('amount')
@@ -97,22 +71,6 @@ export const validateContribution = [
         .escape()
 ];
 
-/**
- * CREATE NEW SAVING GOAL
- * 
- * Creates a new savings goal for the authenticated user with specified target
- * amount and optional deadline. Validates input data and ensures realistic
- * goal parameters.
- * 
- * @param {Object} req - Express request object containing goal data
- * @param {Object} res - Express response object
- * 
- * Process flow:
- * 1. Validate input data using express-validator
- * 2. Extract user ID from authenticated session
- * 3. Create new savings goal with initial progress tracking
- * 4. Return created goal with progress information
- */
 export const createSavingGoal = async (req, res) => {
     try {
         // Step 1: Check for validation errors from middleware
@@ -162,22 +120,6 @@ export const createSavingGoal = async (req, res) => {
     }
 };
 
-/**
- * LIST USER SAVINGS GOALS
- * 
- * Retrieves all savings goals for the authenticated user with optional filtering.
- * Supports filtering by status, sorting options, and includes real-time progress
- * calculations for each goal.
- * 
- * @param {Object} req - Express request object with optional query parameters
- * @param {Object} res - Express response object
- * 
- * Query parameters:
- * - status: 'all', 'active', 'completed', 'overdue' (default: 'all')
- * - sort_by: field to sort by (default: 'created_at')
- * - sort_order: 'ASC' or 'DESC' (default: 'DESC')
- * - include_progress: true/false to include progress data (default: true)
- */
 export const listSavingGoals = async (req, res) => {
     try {
         const userId = req.user.id;
@@ -241,15 +183,6 @@ export const listSavingGoals = async (req, res) => {
     }
 };
 
-/**
- * GET SINGLE SAVING GOAL
- * 
- * Retrieves a specific savings goal by ID with detailed progress information,
- * contribution history, and achievement projections.
- * 
- * @param {Object} req - Express request object with goal ID in params
- * @param {Object} res - Express response object
- */
 export const showSavingGoal = async (req, res) => {
     try {
         const goalId = req.params.id;
@@ -318,15 +251,6 @@ export const showSavingGoal = async (req, res) => {
     }
 };
 
-/**
- * UPDATE SAVING GOAL
- * 
- * Modifies an existing savings goal while maintaining data integrity.
- * Validates ownership, ensures realistic targets, and updates progress tracking.
- * 
- * @param {Object} req - Express request object with goal ID and update data
- * @param {Object} res - Express response object
- */
 export const updateSavingGoal = async (req, res) => {
     try {
         // Step 1: Validate input data
@@ -410,15 +334,6 @@ export const updateSavingGoal = async (req, res) => {
     }
 };
 
-/**
- * DELETE SAVING GOAL
- * 
- * Removes a savings goal from the system with ownership verification.
- * Note: This will also cascade delete all associated contributions.
- * 
- * @param {Object} req - Express request object with goal ID
- * @param {Object} res - Express response object
- */
 export const deleteSavingGoal = async (req, res) => {
     try {
         const goalId = req.params.id;
@@ -462,15 +377,6 @@ export const deleteSavingGoal = async (req, res) => {
     }
 };
 
-/**
- * ADD CONTRIBUTION TO GOAL
- * 
- * Adds a monetary contribution to a specific savings goal and updates
- * the goal's current amount. Can optionally link to a transaction record.
- * 
- * @param {Object} req - Express request object with goal ID and contribution data
- * @param {Object} res - Express response object
- */
 export const addContribution = async (req, res) => {
     try {
         // Step 1: Validate input data
@@ -570,15 +476,6 @@ export const addContribution = async (req, res) => {
     }
 };
 
-/**
- * GET GOAL CONTRIBUTIONS
- * 
- * Retrieves the contribution history for a specific savings goal with
- * pagination support and optional filtering.
- * 
- * @param {Object} req - Express request object with goal ID and query params
- * @param {Object} res - Express response object
- */
 export const getGoalContributions = async (req, res) => {
     try {
         const goalId = req.params.id;
@@ -664,15 +561,6 @@ export const getGoalContributions = async (req, res) => {
     }
 };
 
-/**
- * GET SAVINGS SUMMARY
- * 
- * Provides comprehensive savings analytics including goal completion rates,
- * total saved amounts, and overall progress statistics.
- * 
- * @param {Object} req - Express request object
- * @param {Object} res - Express response object
- */
 export const getSavingsSummary = async (req, res) => {
     try {
         const userId = req.user.id;
@@ -726,15 +614,6 @@ export const getSavingsSummary = async (req, res) => {
     }
 };
 
-/**
- * GET UPCOMING DEADLINES
- * 
- * Returns savings goals with approaching deadlines to help users
- * prioritize their saving efforts and meet their targets.
- * 
- * @param {Object} req - Express request object with optional days parameter
- * @param {Object} res - Express response object
- */
 export const getUpcomingDeadlines = async (req, res) => {
     try {
         const userId = req.user.id;
@@ -795,15 +674,6 @@ export const getUpcomingDeadlines = async (req, res) => {
     }
 };
 
-/**
- * GET GOAL ANALYTICS
- * 
- * Provides detailed analytics for savings goals including success patterns,
- * contribution frequency, and achievement projections.
- * 
- * @param {Object} req - Express request object
- * @param {Object} res - Express response object
- */
 export const getGoalAnalytics = async (req, res) => {
     try {
         const userId = req.user.id;

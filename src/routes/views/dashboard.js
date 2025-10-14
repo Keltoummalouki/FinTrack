@@ -3,10 +3,8 @@ import { requireAuth } from '../../middlewares/auth.js';
 
 const router = express.Router();
 
-// Appliquer l'authentification à toutes les routes
 router.use(requireAuth);
 
-// Dashboard principal
 router.get('/', async (req, res) => {
     try {
         res.render('pages/dashboard', {
@@ -25,7 +23,6 @@ router.get('/', async (req, res) => {
     }
 });
 
-// Page des transactions
 router.get('/transactions', async (req, res) => {
     try {
         res.render('pages/transactions', {
@@ -44,7 +41,6 @@ router.get('/transactions', async (req, res) => {
     }
 });
 
-// Page des catégories
 router.get('/categories', async (req, res) => {
     try {
         res.render('pages/categories', {
@@ -63,7 +59,6 @@ router.get('/categories', async (req, res) => {
     }
 });
 
-// Page des budgets
 router.get('/budgets', async (req, res) => {
     try {
         res.render('pages/budgets', {
@@ -82,7 +77,6 @@ router.get('/budgets', async (req, res) => {
     }
 });
 
-// Page des objectifs d'épargne
 router.get('/savings', async (req, res) => {
     try {
         res.render('pages/savings', {

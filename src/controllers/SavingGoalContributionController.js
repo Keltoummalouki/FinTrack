@@ -5,27 +5,6 @@ import SavingGoal from '../models/SavingGoal.js';
 import Transaction from '../models/Transaction.js';
 import sequelize from '../config/sequelize.js';
 
-/**
- * SAVING GOAL CONTRIBUTION CONTROLLER
- * 
- * Manages individual contributions to savings goals including creation,
- * modification, deletion, and analytics. Handles the relationship between
- * contributions, savings goals, and transactions.
- * 
- * Features:
- * - Create, read, update, delete individual contributions
- * - Link contributions to specific transactions
- * - Track contribution history and patterns
- * - Provide contribution analytics and insights
- * - Manage bulk contribution operations
- */
-
-/**
- * INPUT VALIDATION MIDDLEWARE
- * 
- * Defines validation rules for contribution creation and updates.
- * Ensures data integrity and prevents invalid contribution data.
- */
 export const validateContribution = [
     // Goal ID validation: must be a valid savings goal owned by user
     body('goal_id')
@@ -73,11 +52,6 @@ export const validateContribution = [
         .escape()
 ];
 
-/**
- * BULK CONTRIBUTION VALIDATION MIDDLEWARE
- * 
- * Validates multiple contributions for bulk operations.
- */
 export const validateBulkContributions = [
     body('contributions')
         .isArray({ min: 1 })
@@ -103,22 +77,6 @@ export const validateBulkContributions = [
         .withMessage('Note cannot exceed 255 characters')
 ];
 
-/**
- * CREATE NEW CONTRIBUTION
- * 
- * Creates a new contribution to a specific savings goal and updates
- * the goal's current amount. Validates goal ownership and transaction linking.
- * 
- * @param {Object} req - Express request object containing contribution data
- * @param {Object} res - Express response object
- * 
- * Process flow:
- * 1. Validate input data using express-validator
- * 2. Verify savings goal ownership and existence
- * 3. Validate linked transaction if provided
- * 4. Create contribution record and update goal amount
- * 5. Return created contribution with updated goal progress
- */
 export const createContribution = async (req, res) => {
     const transaction = await sequelize.transaction();
     
@@ -246,24 +204,6 @@ export const createContribution = async (req, res) => {
     }
 };
 
-/**
- * LIST USER CONTRIBUTIONS
- * 
- * Retrieves all contributions for the authenticated user with optional filtering
- * by goal, date range, amount range, and includes pagination support.
- * 
- * @param {Object} req - Express request object with optional query parameters
- * @param {Object} res - Express response object
- * 
- * Query parameters:
- * - goal_id: filter by specific savings goal
- * - start_date: filter contributions after this date
- * - end_date: filter contributions before this date
- * - min_amount: minimum contribution amount
- * - max_amount: maximum contribution amount
- * - page: page number for pagination (default: 1)
- * - limit: items per page (default: 20)
- */
 export const listContributions = async (req, res) => {
     try {
         const userId = req.user.id;
@@ -380,15 +320,6 @@ export const listContributions = async (req, res) => {
     }
 };
 
-/**
- * GET SINGLE CONTRIBUTION
- * 
- * Retrieves a specific contribution by ID with detailed information
- * including linked goal and transaction data.
- * 
- * @param {Object} req - Express request object with contribution ID in params
- * @param {Object} res - Express response object
- */
 export const showContribution = async (req, res) => {
     try {
         const contributionId = req.params.id;
@@ -459,15 +390,6 @@ export const showContribution = async (req, res) => {
     }
 };
 
-/**
- * UPDATE CONTRIBUTION
- * 
- * Modifies an existing contribution while maintaining data integrity.
- * Updates the associated savings goal's current amount accordingly.
- * 
- * @param {Object} req - Express request object with contribution ID and update data
- * @param {Object} res - Express response object
- */
 export const updateContribution = async (req, res) => {
     const transaction = await sequelize.transaction();
     
@@ -632,15 +554,6 @@ export const updateContribution = async (req, res) => {
     }
 };
 
-/**
- * DELETE CONTRIBUTION
- * 
- * Removes a contribution from the system and adjusts the associated
- * savings goal's current amount accordingly.
- * 
- * @param {Object} req - Express request object with contribution ID
- * @param {Object} res - Express response object
- */
 export const deleteContribution = async (req, res) => {
     const transaction = await sequelize.transaction();
     
@@ -717,15 +630,6 @@ export const deleteContribution = async (req, res) => {
     }
 };
 
-/**
- * CREATE BULK CONTRIBUTIONS
- * 
- * Creates multiple contributions in a single transaction for efficiency.
- * Useful for importing contribution data or batch operations.
- * 
- * @param {Object} req - Express request object with array of contributions
- * @param {Object} res - Express response object
- */
 export const createBulkContributions = async (req, res) => {
     const transaction = await sequelize.transaction();
     
@@ -823,15 +727,6 @@ export const createBulkContributions = async (req, res) => {
     }
 };
 
-/**
- * GET CONTRIBUTION ANALYTICS
- * 
- * Provides comprehensive analytics for user's contribution patterns
- * including frequency, amounts, timing, and goal distribution.
- * 
- * @param {Object} req - Express request object with optional analytics parameters
- * @param {Object} res - Express response object
- */
 export const getContributionAnalytics = async (req, res) => {
     try {
         const userId = req.user.id;
@@ -1012,15 +907,6 @@ export const getContributionAnalytics = async (req, res) => {
     }
 };
 
-/**
- * GET MONTHLY CONTRIBUTION SUMMARY
- * 
- * Provides a detailed summary of contributions for a specific month
- * including daily breakdowns and goal-wise analysis.
- * 
- * @param {Object} req - Express request object with month/year parameters
- * @param {Object} res - Express response object
- */
 export const getMonthlyContributionSummary = async (req, res) => {
     try {
         const userId = req.user.id;

@@ -14,17 +14,15 @@ import {
 
 const router = express.Router();
 
-// Appliquer l'authentification à toutes les routes
 router.use(requireAuth);
 
-// Routes CRUD des transactions
-router.post('/', validateTransaction, CategoryCreate);     // POST /api/transactions
-router.get('/', listTransactions);                          // GET /api/transactions
-router.get('/summary', getSummary);                         // GET /api/transactions/summary
-router.get('/expenses-by-category', getExpensesByCategory); // GET /api/transactions/expenses-by-category
-router.get('/monthly-trends', getMonthlyTrends);            // GET /api/transactions/monthly-trends
-router.get('/:id', showTransaction);                        // GET /api/transactions/:id
-router.put('/:id', validateTransaction, updateTransaction); // PUT /api/transactions/:id
-router.delete('/:id', deleteTransaction);                   // DELETE /api/transactions/:id
+router.post('/', validateTransaction, CategoryCreate);     
+router.get('/', listTransactions);                          
+router.get('/summary', getSummary);                         
+router.get('/expenses-by-category', getExpensesByCategory); 
+router.get('/monthly-trends', getMonthlyTrends);            
+router.get('/:id', showTransaction);                      
+router.put('/:id', validateTransaction, updateTransaction); 
+router.delete('/:id', deleteTransaction);                   
 
 export default router;

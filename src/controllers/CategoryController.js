@@ -3,19 +3,6 @@ import Category from '../models/Category.js';
 import { Op } from 'sequelize';
 import sequelize from '../config/sequelize.js';
 
-/**
-* Features:
-* - Create new categories
-* - View all of a user's categories
-* - View a specific category
-* - Edit an existing category
-* - Delete a category
-* 
- * INPUT VALIDATION MIDDLEWARE
- * 
- * Defines validation rules for category creation and updates.
- * These rules ensure data integrity and security before database operations.
- */
 
 
 export const validateCategory = [
@@ -40,15 +27,6 @@ export const validateCategory = [
     .trim()
     .escape(),
 ]
-
-/**
- * Process flow:
- * 1. Validate input data using express-validator
- * 2. Extract user ID from authenticated session
- * 3. Check for existing category with same name and type
- * 4. Create new category record in database
- * 5. Return success response with created category data
- */
 
 export const CategoryCreate = async (req, res) => {
     try {

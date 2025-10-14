@@ -15,17 +15,14 @@ import {
 
 const router = express.Router();
 
-// Appliquer l'authentification à toutes les routes
 router.use(requireAuth);
 
-// Routes CRUD des contributions
-router.post('/', validateContribution, createContribution);                    // POST /api/contributions
-router.post('/bulk', validateBulkContributions, createBulkContributions);     // POST /api/contributions/bulk
-router.get('/', listContributions);                                           // GET /api/contributions
-router.get('/analytics', getContributionAnalytics);                           // GET /api/contributions/analytics
-router.get('/monthly-summary', getMonthlyContributionSummary);                // GET /api/contributions/monthly-summary
-router.get('/:id', showContribution);                                         // GET /api/contributions/:id
-router.put('/:id', validateContribution, updateContribution);                 // PUT /api/contributions/:id
-router.delete('/:id', deleteContribution);                                    // DELETE /api/contributions/:id
-
+router.post('/', validateContribution, createContribution);                    
+router.post('/bulk', validateBulkContributions, createBulkContributions);     
+router.get('/', listContributions);                                           
+router.get('/analytics', getContributionAnalytics);                           
+router.get('/monthly-summary', getMonthlyContributionSummary);                
+router.get('/:id', showContribution);                                         
+router.put('/:id', validateContribution, updateContribution);                 
+router.delete('/:id', deleteContribution);                                    
 export default router;

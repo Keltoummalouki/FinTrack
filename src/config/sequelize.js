@@ -42,14 +42,14 @@ const sequelize = new Sequelize(
 export const testConnection = async () => {
     try {
         await sequelize.authenticate();
-        console.log('✅ Connexion MySQL réussie');
+        console.log(' Connexion MySQL réussie');
         return true;
     } catch (error) {
-        console.error('❌ Erreur MySQL:', error.message);
+        console.error(' Erreur MySQL:', error.message);
                 if (error.message.includes('ENOTFOUND')) {
-            console.log('💡 Vérifiez DB_HOST dans .env (localhost)');
+            console.log(' Vérifiez DB_HOST dans .env (localhost)');
         } else if (error.message.includes('ECONNREFUSED')) {
-            console.log('💡 Démarrez MySQL: npm run db:up');
+            console.log(' Démarrez MySQL: npm run db:up');
         }
         
         return false;

@@ -1,6 +1,5 @@
 import { DataTypes } from "sequelize";
 import sequelize from "../config/sequelize.js";
-import bcrypt from 'bcryptjs';
 
 
 // define() -> (modelName, attributes, options)
@@ -61,34 +60,5 @@ const User = sequelize.define('User', {
     freezeTableName: true // TableName stays exactly -> modelName bcs Sequelize auto pluralizes tableName
 });
 
-    User.prototype.checkPassword = async function (plainPassword) {
-        return await bcrypt.compare(plainPassword, this.password_hash);
-    }
-
-    User.prototype.getPublicInfo = function() {
-        return {
-            id: this.id,
-            name: this.name,
-            email: this.email,
-            currency: this.currency,
-            avatar_url: this.avatar_url,
-            created_at: this.created_at,
-            updated_at: this.updated_at
-        };
-}
-
-    User.createUser = async function (userData) {
-        const { name, email, password, currency, avatar_url } = userData;
-
-        const hashed = await bcrypt.hash(password, 10);
-
-        return await this.create({
-            name: name.trim(),
-            email: email.toLowerCase().trim(),
-            password_hash: hashed,
-            currency: currency || 'MAD',
-            avatar_url: avatar_url || null
-        });
-    };
 
 export default User;

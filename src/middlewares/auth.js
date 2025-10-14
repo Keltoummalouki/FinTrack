@@ -1,9 +1,5 @@
 import User from '../models/User.js';
 
-/**
- * Middleware d'authentification
- * Vérifie si l'utilisateur est connecté et récupère ses informations
- */
 export const requireAuth = async (req, res, next) => {
   try {
     const isApi = req.originalUrl.startsWith('/api');
@@ -33,9 +29,8 @@ export const requireAuth = async (req, res, next) => {
   }
 };
 
-/**
- * Middleware pour pages publiques avec utilisateur optionnel
- */
+
+ // Middleware pour pages publiques avec utilisateur optionnel
 export const optionalAuth = async (req, _res, next) => {
   try {
     if (req.session?.userId && !req.user) {
@@ -49,9 +44,8 @@ export const optionalAuth = async (req, _res, next) => {
   }
 };
 
-/**
- * Rediriger si déjà connecté
- */
+
+ // Rediriger si déjà connecté
 export const redirectIfAuth = (req, res, next) => {
   if (req.session?.userId) return res.redirect('/dashboard');
   next();
